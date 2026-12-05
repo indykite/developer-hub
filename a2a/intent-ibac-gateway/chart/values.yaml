@@ -52,7 +52,7 @@ intentAgent:
 tokenService:
   image:
     repository: docker.io/indykite/token-service
-    tag: "2.117.6@sha256:5de92899b0ff9a38ff7edaedf3df22e05051ffd9aaac48fbb58ef3ef5a801dac"
+    tag: "2.121.3@sha256:bd2cbb45a5a893108ffd0887a1ddfebb79b34bd422317aa8be5b2cbf3e154756"
     pullPolicy: IfNotPresent
   port: 8102
   # Must equal idp.client_auth.client_id inside token-service.yaml.
@@ -108,7 +108,7 @@ redis:
 gateway:
   image:
     repository: indykite/agent-gateway
-    tag: 2.117.6@sha256:3c1e46a031c7294cb1282b5bdfcbf27088d2421fb4ae8d8fc47267c4ac91bed1
+    tag: 2.121.3@sha256:9fae158421419662c6d54e0b98daa2c409c314f31a4e870235b9d3f4040446c4
     pullPolicy: IfNotPresent
   logLevel: info
   authzenCacheTtl: 30s
