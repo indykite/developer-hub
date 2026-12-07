@@ -320,13 +320,6 @@ make new-drive-mcp   # optional, profile "drive" - outside the default build
 make new-erp-mcp     # optional, profile "erp"   - outside the default build
 ```
 
-> **Image-tag collision warning**: `iag-token-exchange` builds images with
-> the SAME tags (`chatbot:latest`, `retriever-agent:latest`, ...). Running
-> either app's `make` silently overwrites the other app's images - after
-> switching demo apps, always re-run THIS app's `make` before
-> `docker compose up -d`, or containers come up with the sibling app's code
-> (symptom here: console features like the why? cards silently disappear).
-
 ### 4. Pin the Agent Gateway image tag
 
 [`iag-base-docker.yaml`](iag-base-docker.yaml) names the release, pinned by
@@ -1029,16 +1022,9 @@ delegation chain growing by one client on each card's **chain** line.
   means token refresh failed - re-run the auth bootstrap.
 - **Drive file reads answer "binary document"**: the file is an uploaded
   binary, not a Google-native doc - convert it (*Open with → Google Docs*).
-- **Console features silently missing (why? cards, table styling, ...)**
-  after switching demo apps: the sibling `iag-token-exchange` app builds
-  images with the same tags and has overwritten this app's - re-run this
-  app's `make` and `docker compose up -d` (see the warning in the build
-  section).
-- **`Bind for 0.0.0.0:88xx failed: port is already allocated`**: the
-  sibling `iag-token-exchange` stack shares the full port map - only one of
-  the two demos can run at a time. Stop the other first (if its `.env` is
-  broken and `compose down` fails:
-  `docker ps -a --filter name=iag-token-exchange -q | xargs docker stop`).
+- **`Bind for 0.0.0.0:88xx failed: port is already allocated`**: another
+  stack on this host holds the port. Find it with `docker ps` and stop it,
+  or change the port in `.env`.
 - **A mounted file exists on the host but the container sees an empty
   directory** (e.g. `crm_agent/keys/`): the host directory was deleted and
   recreated while the container ran - a bind mount pins the old inode.

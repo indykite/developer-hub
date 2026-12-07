@@ -71,8 +71,10 @@ services:
       auth0-bridge:
         condition: service_healthy
 
-  # Auth0 as the gateways' identity provider (RFC 7662 introspection and a
-  # token endpoint that keeps client-credentials tokens until they expire).
+  # In front of Auth0: a token endpoint that keeps the gateways'
+  # client-credentials tokens until they expire, and RFC 7662 introspection
+  # for the Intent Agent. The gateways validate the caller's token
+  # themselves (IAG_TOKEN_VALIDATION).
   auth0-bridge:
     image: auth0-bridge:cib-sentinel
     networks: [orchestrator-net, retriever-net, analyst-net, mcp-net]
@@ -89,7 +91,7 @@ services:
       retries: 5
 
   token-service:
-    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.117.6@sha256:5de92899b0ff9a38ff7edaedf3df22e05051ffd9aaac48fbb58ef3ef5a801dac}
+    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.120.2@sha256:087a1e9aa072c9a1d660b08c42eb6230c50a53618a0022a6334d7d8c76b18309}
     platform: linux/amd64
     # Runs as the host user that owns token-service.yaml, which only its owner can read (id -u).
     user: "${TOKEN_SERVICE_RUN_AS:-1000}"

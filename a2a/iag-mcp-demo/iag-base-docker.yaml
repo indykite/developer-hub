@@ -15,7 +15,7 @@ services:
     # nodes the dataset attaches to each agent per workflow); and the agent
     # cards the A2A gateways serve. All gateways share this image.
     # See https://hub.docker.com/r/indykite/agent-gateway/tags.
-    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.117.6@sha256:3c1e46a031c7294cb1282b5bdfcbf27088d2421fb4ae8d8fc47267c4ac91bed1}
+    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.120.2@sha256:a697daf6cae69f614a21593534b1dca48e5c89ad8f2fd1e968a921eb146692aa}
     environment:
       JARVIS_SERVICE_LOG_LEVEL: debug
       JARVIS_SERVICE_ENVIRONMENT: demo

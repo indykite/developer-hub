@@ -105,7 +105,7 @@
       <!-- gateway: x 440-760, y 60-250 -->
       <rect class="box b-ibac" x="440" y="60" width="320" height="190"/>
       <text class="t" x="456" y="84">iag-&lt;agent&gt; · IndyKite Agent Gateway (×6)</text>
-      <text class="t-sub" x="456" y="102">③ introspects the caller's Auth0 token at the bridge</text>
+      <text class="t-sub" x="456" y="102">③ validates the caller's Auth0 token (the tenant's keys)</text>
       <text class="t-sub" x="456" y="117">④ exchange at the Token Service → delegated token</text>
       <text class="t-sub" x="456" y="132">⑤ whoami: the persona as a Person node of the graph</text>
       <text class="t-sub" x="456" y="147">⑥ admission: one AuthZEN evaluation, CAN_TRIGGER its own</text>
@@ -142,10 +142,10 @@
       <!-- identity provider: the bridge (local) and the Auth0 tenant -->
       <rect class="box b-console" x="840" y="55" width="150" height="110"/>
       <text class="t" x="852" y="78">auth0-bridge</text>
-      <text class="t-sub" x="852" y="96">RFC 7662 introspect:</text>
-      <text class="t-sub" x="852" y="110">verifies the tenant's JWTs</text>
-      <text class="t-sub" x="852" y="124">token grant → Auth0,</text>
-      <text class="t-sub" x="852" y="138">audience added</text>
+      <text class="t-sub" x="852" y="96">token grant → Auth0,</text>
+      <text class="t-sub" x="852" y="110">tokens kept</text>
+      <text class="t-sub" x="852" y="124">RFC 7662 introspect</text>
+      <text class="t-sub" x="852" y="138">for the Intent Agent</text>
       <text class="t-mono" x="852" y="156">:8090 · local</text>
       <rect class="box b-ext" x="1010" y="55" width="150" height="110"/>
       <text class="t" x="1022" y="78">Auth0 tenant</text>
@@ -188,10 +188,9 @@
       <path class="edge-soft" d="M440 170 L310 170"/>
       <text class="t-edge" x="316" y="183">audit</text>
 
-      <!-- 3: gateway -> bridge (introspect the caller, fetch its own token) -->
+      <!-- gateway -> bridge (fetch its own token) -->
       <path class="edge" d="M760 100 L840 100"/>
-      <text class="t-edge" x="766" y="92">③ introspect</text>
-      <text class="t-edge" x="766" y="118">+ own token</text>
+      <text class="t-edge" x="766" y="92">own token</text>
 
       <!-- intent agent -> bridge (introspects the gateway's token): drawn as a dotted hint only -->
       <path class="edge-soft" d="M760 415 C 805 415, 805 180, 880 165"/>
@@ -251,7 +250,7 @@
       <ol>
         <li><b>Login.</b> The person logs in at Auth0 (authorization code with PKCE, the tenant's "Console" application); the console keeps the access token issued for the people's API, <code>aud ibac-people</code>, in a server-side session. Every login is a Person of the graph.</li>
         <li><b>SendMessage.</b> A2A JSON-RPC to the gateway of the chosen agent with <code>Authorization: Bearer &lt;the person's Auth0 token&gt;</code>, <code>A2A-Version: 1.0</code> and <code>X-Request-ID</code>. From here on the gateway drives.</li>
-        <li><b>Introspect.</b> The gateway validates the Bearer at the <code>auth0-bridge</code> (RFC 7662; the bridge verifies the JWT against the tenant's JWKS) and accepts only a token issued for <code>ibac-people</code>; it also fetches its own client-credentials token through the bridge, with its Machine-to-Machine application. Tampered, wrong-audience or missing tokens are 401 before anything else happens.</li>
+        <li><b>Validate.</b> The gateway validates the Bearer itself (the signature against the keys Auth0 publishes, the issuer, the expiry) and accepts only a token issued for <code>ibac-people</code>; it fetches its own client-credentials token through the <code>auth0-bridge</code>, with its Machine-to-Machine application, and the bridge keeps that token until it expires. Tampered, wrong-audience or missing tokens are 401 before anything else happens.</li>
         <li><b>Exchange.</b> RFC 8693 at the Token Service: the person's Auth0 token as subject, the gateway's as actor, both verified against the tenant JWKS; a delegated token out with <code>aud intent-ibac-agents</code>, <code>sub</code> = the person, <code>act.sub</code> = the gateway's client subject. One more hop per gateway.</li>
         <li><b>whoami.</b> The platform resolves the person's token to its <code>Person</code> node through the dataset's <code>auth0-people</code> token introspect (the tenant's issuer and keys). Whether that person is staff or a customer is found on the graph (<code>WORKS_IN</code>, <code>IS_CUSTOMER</code>), never in the token.</li>
         <li><b>Admission.</b> One AuthZEN evaluation: subject = the whoami result, action <code>CAN_TRIGGER</code>, resource = the gateway's own <code>Agent</code> node, the chain in <code>$ik_token.act_chain</code>. The policy <code>person-can-reach-agent</code> compares it with the <code>Workflow → INVOKES → Agent</code> path. <code>false</code> is a 403, before the prompt is read.</li>
@@ -265,7 +264,7 @@
     </div>
     <div class="panel">
       <h2>Boundaries</h2>
-      <p class="muted">Three things leave the machine: the login and the bridge's calls to the Auth0 tenant, the platform calls (whoami, admission, schema, policies, decisions) and the Gemini call made by the Intent Agent. Secrets live in <code>.env</code> (the tenant's client secrets among them) and in two generated files that git ignores: the Token Service config and the gateways' audit config.</p>
+      <p class="muted">Three things leave the machine: the login, the bridge's calls and the gateways' key lookups at the Auth0 tenant, the platform calls (whoami, admission, schema, policies, decisions) and the Gemini call made by the Intent Agent. Secrets live in <code>.env</code> (the tenant's client secrets among them) and in two generated files that git ignores: the Token Service config and the gateways' audit config.</p>
       <div class="note">The Intent Agent makes no authorization decision. It produces the question, in the AuthZEN shape, from the only vocabulary a policy engine will accept.</div>
       <div class="note plum">The gateway decides twice: admission, may this caller reach this agent through this delegation chain; then, with the intent, whether a skill the caller may use on its card covers it (403 when none does, and only the covered evaluations go into the delegated token). The mapping preview decides nothing. It answers a narrower question, in the console: <em>does this card declare a skill for this intent, and which permission does that come down to?</em> Each gateway runs that comparison for its own card only; the preview shows it for the whole fleet at once, and adds the usage step no A2A message has. There is no central engine and nothing routes: each gateway checks its own card, so the fleet is compared by sending the same prompt through each gateway.</div>
       <h3>What the fleet is</h3>

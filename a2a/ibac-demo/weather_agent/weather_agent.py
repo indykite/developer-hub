@@ -93,6 +93,12 @@ MCP_SETUP_TIMEOUT = float(os.getenv("MCP_SETUP_TIMEOUT", "20"))
 # before being rebuilt. Keep it below the access-token lifetime; 0 restores
 # the old behavior of a fresh session per request.
 MCP_SESSION_TTL = float(os.getenv("MCP_SESSION_TTL", "300"))
+# How this agent's own code runs a knowledge query: "execute" calls the generic
+# ciq_execute tool with the query's id, "tool" calls the tool the MCP server
+# names after the query. Only the tool of a query carries what the query is
+# for, so only "tool" lets a gateway with IBAC on check the call against the
+# intent.
+CIQ_CALL_STYLE = (os.getenv("CIQ_CALL_STYLE") or "execute").strip().lower()
 CIQ_QUERY_HQ_WEATHER = os.getenv("CIQ_QUERY_HQ_WEATHER", "").strip() or "get-hq-weather"
 # Subject-specific vocabulary (see usecases/<subject>/usecase.env): phrases
 # that route to the HQ knowledge-query path, and the display name used when
@@ -735,17 +741,22 @@ def _format_exception_chain(exc: BaseException) -> str:
     return " | ".join(f"{type(e).__name__}: {e}" for e in _unwrap_exception(exc)) or repr(exc)
 
 
+def _ciq_call(query_id: str, input_params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Return the MCP tool name and arguments that run a knowledge query, by CIQ_CALL_STYLE."""
+    if CIQ_CALL_STYLE == "tool":
+        return query_id, {"input_params": input_params}
+    return "ciq_execute", {"id": query_id, "input_params": input_params}
+
+
 async def _fetch_hq_weather_via_ciq(access_token: str) -> str:
     """Run the subject's HQ-weather query and format the standard weather sentence."""
+    tool_name, arguments = _ciq_call(CIQ_QUERY_HQ_WEATHER, {})
     async with _mcp_session(access_token) as session:
-        result = await session.call_tool(
-            "ciq_execute",
-            {"id": CIQ_QUERY_HQ_WEATHER, "input_params": {}},
-        )
+        result = await session.call_tool(tool_name, arguments)
 
     nodes = _extract_node_props(result)
     if not nodes:
-        msg = f"ciq_execute({CIQ_QUERY_HQ_WEATHER}) returned no rows: {_format_call_tool_result(result)[:300]}"
+        msg = f"{tool_name}({CIQ_QUERY_HQ_WEATHER}) returned no rows: {_format_call_tool_result(result)[:300]}"
         raise RuntimeError(msg)
 
     location = nodes.get("weather.property.location") or WEATHER_HQ_NAME
@@ -753,7 +764,7 @@ async def _fetch_hq_weather_via_ciq(access_token: str) -> str:
     units = nodes.get("weather.property.units")
     if not isinstance(current, dict) or not isinstance(units, dict):
         msg = (
-            f"ciq_execute({CIQ_QUERY_HQ_WEATHER}) missing weather.property.current/units; got keys={list(nodes.keys())}"
+            f"{tool_name}({CIQ_QUERY_HQ_WEATHER}) missing weather.property.current/units; got keys={list(nodes.keys())}"
         )
         raise TypeError(msg)
 
@@ -852,7 +863,7 @@ class WeatherExecutor(AgentExecutor):
         use_ciq = is_hq and bool(MCP_SERVER_URL)
         try:
             if use_ciq:
-                _logger.info("HQ weather request — calling ciq_execute(%s)", CIQ_QUERY_HQ_WEATHER)
+                _logger.info("HQ weather request — running the knowledge query %s", CIQ_QUERY_HQ_WEATHER)
                 try:
                     result_text = await _fetch_hq_weather_via_ciq(access_token)
                 except Exception as ciq_exc:
@@ -914,7 +925,7 @@ if __name__ == "__main__":
     )
     _logger.info("Starting %s on port %d", WEATHER_AGENT_NAME, WEATHER_PORT)
     if MCP_SERVER_URL:
-        _logger.info("HQ weather route enabled: ciq_execute(%s) via %s", CIQ_QUERY_HQ_WEATHER, MCP_SERVER_URL)
+        _logger.info("HQ weather route enabled: knowledge query %s via %s", CIQ_QUERY_HQ_WEATHER, MCP_SERVER_URL)
     else:
         _logger.info("MCP_SERVER_URL not set — HQ weather will fall back to the direct open-meteo path")
     uvicorn.run(

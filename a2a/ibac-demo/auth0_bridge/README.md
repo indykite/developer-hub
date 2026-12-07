@@ -1,12 +1,18 @@
 # auth0-bridge
 
-The gateways' identity provider endpoint, in front of Auth0.
+A small service in front of Auth0, with two jobs.
 
-Auth0 publishes no RFC 7662 introspection endpoint. The Agent Gateway
-validates the user's access token only through one, under the same base URL
-as the client-credentials endpoint it gets its own actor token from, and the
-Intent Agent introspects its bearer the same way. This service is that base
-URL for the whole stack:
+- **It keeps the agents' tokens.** The gateways get their own actor tokens
+  from its token endpoint, which forwards the grant to Auth0 and hands the
+  same token back until it is about to expire, also to a gateway that
+  restarted.
+- **It answers RFC 7662 introspection**, which Auth0 does not publish. The
+  Intent Agent validates its bearer only this way.
+
+The gateways do not ask it about the user's access token: they validate that
+token themselves, against the keys Auth0 publishes (`validation.type:
+offline`, set in `iag-base-docker.yaml`). With `IAG_TOKEN_VALIDATION=introspection`
+they introspect here instead, as they would an opaque token.
 
 | Endpoint | What it does |
 | --- | --- |
@@ -17,9 +23,9 @@ URL for the whole stack:
 Who may introspect: the caller presents HTTP Basic (or `client_id` +
 `client_secret` in the form). The bridge verifies the pair with a
 client-credentials grant at Auth0, so every machine-to-machine application of
-the tenant may introspect and none has to be listed here. The gateways
-introspect with their own M2M client; the Intent Agent with the client named
-by its `INTROSPECT_CLIENT_ID`.
+the tenant may introspect and none has to be listed here. The Intent Agent
+introspects with the client named by its `INTROSPECT_CLIENT_ID`; a gateway
+that introspects does so with its own M2M client.
 
 Tokens are reused: a client-credentials token is kept in memory, per
 application and audience, and handed back until `TOKEN_CACHE_MIN_REMAINING`

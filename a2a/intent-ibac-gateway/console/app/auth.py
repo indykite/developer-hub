@@ -113,7 +113,7 @@ def bearer_for(session: Session | None, mode: str) -> str | None:
     `delegation` is the person's access token, the normal path; `wrong_audience` is the person's id
     token, a real token of the tenant issued for the console, not for the people's API, which the gateway
     refuses as not issued for this agent; `tampered` is the access token with a broken signature, which
-    introspection at the bridge reports inactive; `none` sends nothing.
+    the gateway cannot verify against the tenant's keys; `none` sends nothing.
     """
     if session is None or mode == "none":
         return None

@@ -6,7 +6,7 @@ version: '3.9'
 services:
   iag-base:
     # Pin the tag: never `latest`.
-    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.117.6@sha256:3c1e46a031c7294cb1282b5bdfcbf27088d2421fb4ae8d8fc47267c4ac91bed1}
+    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.120.2@sha256:a697daf6cae69f614a21593534b1dca48e5c89ad8f2fd1e968a921eb146692aa}
     environment:
       JARVIS_SERVICE_LOG_LEVEL: debug
       JARVIS_SERVICE_ENVIRONMENT: demo
@@ -19,8 +19,19 @@ services:
       JARVIS_TOKEN_SERVICE_CLIENT_AUTH_TYPE: client_secret_basic
       JARVIS_TOKEN_SERVICE_CLIENT_AUTH_CLIENT_ID: ${TOKEN_SERVICE_CLIENT_ID:-agent-gateway}
       JARVIS_TOKEN_SERVICE_CLIENT_AUTH_CLIENT_SECRET: ${TOKEN_SERVICE_CLIENT_SECRET}
-      # Identity provider: Auth0 behind the bridge (RFC 7662 introspection of
-      # the caller's token, client credentials for the gateway's actor token).
+      # The caller's token is validated by the gateway itself (offline):
+      # signature against the keys Auth0 publishes (fetched from the issuer's
+      # discovery document and kept), `iss` equal to
+      # JARVIS_IDENTITY_PROVIDER_ISSUER below, and the expiry.
+      # IAG_TOKEN_VALIDATION=introspection asks the bridge about every token
+      # instead.
+      JARVIS_IDENTITY_PROVIDER_VALIDATION_TYPE: ${IAG_TOKEN_VALIDATION:-offline}
+      # Identity provider endpoints = the Auth0 bridge. The gateway gets its
+      # own actor token from the bridge's token endpoint, which forwards the
+      # grant to Auth0 and keeps the issued token, so a gateway that restarts
+      # does not make Auth0 issue a new one. The introspection endpoint is
+      # asked only about an opaque token (and about every token with
+      # IAG_TOKEN_VALIDATION=introspection).
       JARVIS_IDENTITY_PROVIDER_BASE_URL: http://auth0-bridge:8090
       JARVIS_IDENTITY_PROVIDER_INTROSPECT_ENDPOINT: oauth/introspect
       JARVIS_IDENTITY_PROVIDER_CLIENT_CREDENTIAL_ENDPOINT: oauth/token
