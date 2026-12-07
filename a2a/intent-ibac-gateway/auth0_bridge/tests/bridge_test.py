@@ -298,12 +298,22 @@ def test_lock_is_released_after_a_kept_token(client, auth0):
     assert not server._token_locks
 
 
+def test_kept_token_expires_by_the_calendar(client, auth0, monkeypatch):
+    """A token kept before the host slept is not handed back after its expiry passed: the wall clock decides."""
+    client.post("/oauth/token", data={"grant_type": "client_credentials"}, headers=_basic(*GOOD_CLIENT))
+    woke_up_at = time.time() + 2 * 86400
+    monkeypatch.setattr(server.time, "time", lambda: woke_up_at)
+    again = client.post("/oauth/token", data={"grant_type": "client_credentials"}, headers=_basic(*GOOD_CLIENT))
+    assert again.status_code == 200
+    assert len(_grants(auth0)) == 2
+
+
 def test_expired_tokens_are_dropped(client, auth0, monkeypatch):
     """A token past its expiry is removed when the next one is kept."""
     form = {"grant_type": "client_credentials", "scope": "old"}
     client.post("/oauth/token", data=form, headers=_basic(*GOOD_CLIENT))
     (old_key,) = server._tokens
-    server._tokens[old_key] = (server._tokens[old_key][0], time.monotonic() - 1)
+    server._tokens[old_key] = (server._tokens[old_key][0], time.time() - 1)
     form = {"grant_type": "client_credentials", "scope": "new"}
     client.post("/oauth/token", data=form, headers=_basic(*GOOD_CLIENT))
     assert old_key not in server._tokens

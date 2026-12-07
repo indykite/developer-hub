@@ -23,7 +23,7 @@ services:
     # nodes the dataset attaches to each agent per workflow), which filter
     # the MCP lists and the A2A extended card and refuse a tool, resource or
     # prompt outside the permitted set. All gateways share this image.
-    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.117.6@sha256:3c1e46a031c7294cb1282b5bdfcbf27088d2421fb4ae8d8fc47267c4ac91bed1}
+    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.120.2@sha256:a697daf6cae69f614a21593534b1dca48e5c89ad8f2fd1e968a921eb146692aa}
     environment:
       JARVIS_SERVICE_LOG_LEVEL: debug
       JARVIS_SERVICE_ENVIRONMENT: demo
@@ -48,14 +48,21 @@ services:
       # "local" turns on Prometheus metrics at :9090/metrics (in-network only,
       # no host port is published).
       JARVIS_SERVICE_TRACING_DETECTOR: local
-      # Identity provider = the Auth0 bridge (auth0_bridge/). A gateway
-      # validates the user's access token only by RFC 7662 introspection,
-      # under the same base URL as the client-credentials endpoint it gets
-      # its actor token from; Auth0 offers no introspection endpoint. The
-      # bridge answers both: introspection by verifying Auth0's JWTs against
-      # the tenant JWKS, the token endpoint by forwarding to Auth0, keeping
-      # the issued tokens across gateway restarts. The exchange endpoint is
-      # unused in Token Service mode.
+      # The user's access token is validated by the gateway itself (offline):
+      # signature against the keys Auth0 publishes (fetched from the issuer's
+      # discovery document and kept), `iss` equal to
+      # JARVIS_IDENTITY_PROVIDER_ISSUER below, and the expiry. Auth0 has no
+      # RFC 7662 introspection endpoint, and none is needed for its JWTs.
+      # IAG_TOKEN_VALIDATION=introspection asks the bridge about every token
+      # instead.
+      JARVIS_IDENTITY_PROVIDER_VALIDATION_TYPE: ${IAG_TOKEN_VALIDATION:-offline}
+      # Identity provider endpoints = the Auth0 bridge (auth0_bridge/). The
+      # gateway gets its own actor token from the bridge's token endpoint,
+      # which forwards the grant to Auth0 and keeps the issued token, so a
+      # gateway that restarts does not make Auth0 issue a new one. The
+      # introspection endpoint is asked only about an opaque token (and
+      # about every token with IAG_TOKEN_VALIDATION=introspection). The
+      # exchange endpoint is unused in Token Service mode.
       JARVIS_IDENTITY_PROVIDER_BASE_URL: http://auth0-bridge:8090
       JARVIS_IDENTITY_PROVIDER_INTROSPECT_ENDPOINT: oauth/introspect
       JARVIS_IDENTITY_PROVIDER_CLIENT_CREDENTIAL_ENDPOINT: oauth/token
@@ -67,7 +74,9 @@ services:
       JARVIS_IDENTITY_PROVIDER_EXCHANGE_ENDPOINT: oauth/token
       # Advertised in the public agent card as the security scheme callers
       # get their token from (A2A gateways), and named as the authorization
-      # server in the OAuth protected resource metadata (MCP gateways).
+      # server in the OAuth protected resource metadata (MCP gateways). The
+      # issuer is also what offline validation compares a token's `iss` with,
+      # trailing slash included, as Auth0 writes it.
       JARVIS_IDENTITY_PROVIDER_OPENID_CONFIGURATION_URL: https://${AUTH0_DOMAIN}/.well-known/openid-configuration
       JARVIS_IDENTITY_PROVIDER_ISSUER: https://${AUTH0_DOMAIN}/
       # A workflow starts only with a user token issued for the console

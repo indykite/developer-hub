@@ -2,7 +2,7 @@
 
 This repository serves as a collection of independent code examples and small applications. It is designed to be a place where different projects can be hosted without being part of a single, unified codebase.
 
-Generated at: 2026-11-23T19:01:18Z
+Generated at: 2026-12-07T15:31:12Z
 
 DO NOT EDIT!!
 
@@ -14,8 +14,8 @@ Regenerate with `ops-common/.github/actions/trivy-license/script.sh (clone 'ops-
 
 | License | Classification | Severity | Count |
 | --- | --- | --- | ---: |
-| MIT | notice | LOW | 36 |
-| Apache-2.0 | notice | LOW | 15 |
+| MIT | notice | LOW | 37 |
+| Apache-2.0 | notice | LOW | 14 |
 | BSD-3-Clause | notice | LOW | 12 |
 | BSD-2-Clause | notice | LOW | 2 |
 | BeOpen | unknown | UNKNOWN | 2 |
@@ -31,21 +31,20 @@ Regenerate with `ops-common/.github/actions/trivy-license/script.sh (clone 'ops-
 
 | Target | Type | Licenses |
 | --- | --- | ---: |
-| Loose File License(s) | - | 73 |
-| a2a/intent-agent-demo/console/requirements.txt | pip | 1 |
+| Loose File License(s) | - | 71 |
+| a2a/intent-agent-demo/console/requirements.txt | pip | 2 |
 | a2a/intent-ibac-gateway/agents/requirements.txt | pip | 1 |
-| a2a/intent-ibac-gateway/console/requirements.txt | pip | 1 |
+| a2a/intent-ibac-gateway/console/requirements.txt | pip | 2 |
 
 ## Details
 
-### `Loose File License(s)` (-) -- 73 licenses
+### `Loose File License(s)` (-) -- 71 licenses
 
 | Package | License | Classification | Severity |
 | --- | --- | --- | --- |
 | LICENSE | Apache-2.0 | notice | LOW |
 | a2a/cib-sentinel/LICENSE | Apache-2.0 | notice | LOW |
 | a2a/iag-mcp-demo/LICENSE | Apache-2.0 | notice | LOW |
-| a2a/iag-token-exchange/LICENSE | Apache-2.0 | notice | LOW |
 | a2a/ibac-demo/LICENSE | Apache-2.0 | notice | LOW |
 | capture/LICENSE | Apache-2.0 | notice | LOW |
 | get-started/LICENSE | Apache-2.0 | notice | LOW |
@@ -80,7 +79,6 @@ Regenerate with `ops-common/.github/actions/trivy-license/script.sh (clone 'ops-
 | pip | ISC | notice | LOW |
 | Flask\_Migrate | MIT | notice | LOW |
 | a2a/iag-mcp-demo/chatbot/static/assets/js/cytoscape.min.js | MIT | notice | LOW |
-| a2a/iag-token-exchange/chatbot/static/assets/js/cytoscape.min.js | MIT | notice | LOW |
 | a2a/ibac-demo/chatbot/static/assets/js/cytoscape.min.js | MIT | notice | LOW |
 | alembic | MIT | notice | LOW |
 | annotated\_types | MIT | notice | LOW |
@@ -116,11 +114,12 @@ Regenerate with `ops-common/.github/actions/trivy-license/script.sh (clone 'ops-
 | pip | Python-2.0 | notice | LOW |
 | typing\_extensions | Python-2.0 | notice | LOW |
 
-### `a2a/intent-agent-demo/console/requirements.txt` (pip) -- 1 license
+### `a2a/intent-agent-demo/console/requirements.txt` (pip) -- 2 licenses
 
 | Package | License | Classification | Severity |
 | --- | --- | --- | --- |
 | PyJWT | MIT | notice | LOW |
+| pydantic | MIT | notice | LOW |
 
 ### `a2a/intent-ibac-gateway/agents/requirements.txt` (pip) -- 1 license
 
@@ -128,8 +127,9 @@ Regenerate with `ops-common/.github/actions/trivy-license/script.sh (clone 'ops-
 | --- | --- | --- | --- |
 | PyJWT | MIT | notice | LOW |
 
-### `a2a/intent-ibac-gateway/console/requirements.txt` (pip) -- 1 license
+### `a2a/intent-ibac-gateway/console/requirements.txt` (pip) -- 2 licenses
 
 | Package | License | Classification | Severity |
 | --- | --- | --- | --- |
 | PyJWT | MIT | notice | LOW |
+| pydantic | MIT | notice | LOW |

@@ -102,7 +102,7 @@ def test_bearer_modes_send_the_right_token():
 
 
 def test_tamper_keeps_the_token_well_formed_and_breaks_only_the_signature():
-    """The header and payload stay readable, so introspection reaches the signature check and fails there."""
+    """The header and payload stay readable, so validation reaches the signature check and fails there."""
     t = token(sub="auth0|1")
     head, payload, sig = t.split(".")
     bhead, bpayload, bsig = tamper(t).split(".")

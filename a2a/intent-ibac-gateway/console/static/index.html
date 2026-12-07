@@ -66,12 +66,12 @@
             <div class="auth-mode" id="authMode">
               <button data-mode="delegation" class="active" title="Your Auth0 access token, issued for the people's API - the normal path">my token</button>
               <button data-mode="wrong_audience" title="Your id token: a real token of the tenant, issued for the console, not for the people's API - the gateway answers 401, not issued for this agent">wrong audience</button>
-              <button data-mode="tampered" title="Your access token with its signature broken - the bridge's introspection says inactive, 401">tampered token</button>
+              <button data-mode="tampered" title="Your access token with its signature broken - the gateway cannot verify it against the tenant's keys, 401">tampered token</button>
               <button data-mode="none" title="No Authorization header - 401, missing bearer token">no token</button>
             </div>
             <details class="hint">
               <summary title="What is this switch?">?</summary>
-              <p>What goes in the <code>Authorization</code> header to the gateway. Only a live token of the tenant issued for the people's API (<code>ibac-people</code>) passes the introspection at the bridge; the other three stop at the Introspect step, before whoami, the Intent Agent or the agent are involved, and are still audited. Switch back to <em>my token</em> afterwards.</p>
+              <p>What goes in the <code>Authorization</code> header to the gateway. Only a live token of the tenant issued for the people's API (<code>ibac-people</code>) passes the gateway's validation; the other three stop at the Validate step, before whoami, the Intent Agent or the agent are involved, and are still audited. Switch back to <em>my token</em> afterwards.</p>
             </details>
             <div class="map-mode" id="mapMode" title="What happens to a skill without a mapping. The gateway's setting is ibac.capabilities.unmapped; the mapping preview applies the same rule to a card">
               <span class="map-mode-k">no mapping</span>
@@ -94,7 +94,7 @@
 
       <div class="pipeline" id="pipeline">
         <div class="pipe-node" data-step="issue" title="The person logged in at Auth0 (authorization code + PKCE); the console holds the access token issued for the people's API and sends it as Bearer."><i></i><b>Login</b><small>Auth0 · the person's token</small><em></em></div>
-        <div class="pipe-node gw-step" data-step="introspect" title="The gateway validates the caller's token by RFC 7662 introspection at the auth0-bridge, which verifies it against the tenant's keys, and accepts only a token issued for the people's API."><i></i><b>Introspect</b><small>gateway → auth0-bridge · RFC 7662</small><em></em></div>
+        <div class="pipe-node gw-step" data-step="introspect" title="The gateway validates the caller's token itself: the signature against the keys Auth0 publishes, the issuer and the expiry, and accepts only a token issued for the people's API."><i></i><b>Validate</b><small>gateway · signature, issuer, expiry</small><em></em></div>
         <div class="pipe-node gw-step" data-step="exchange" title="The gateway exchanges the caller's token and its own client token at the Token Service (RFC 8693) for a delegated token: sub = the caller, act.sub = the gateway's agent. A gateway that passes the intent on exchanges once more after the Intent Agent answered, with the evaluations, and the agent receives that token."><i></i><b>Exchange</b><small>gateway → Token Service · RFC 8693</small><em></em></div>
         <div class="pipe-node gw-step" data-step="whoami" title="The gateway asks ContX IQ whoami which node of the graph the token belongs to: the type comes from the token-introspect configuration that matched the token's issuer and audience."><i></i><b>whoami</b><small>gateway → platform · caller = node</small><em></em></div>
         <div class="pipe-node gw-step" data-step="admission" title="One AuthZEN evaluation: may this subject reach this agent through this delegation chain? The policy compares $ik_token.act_chain with the workflows the subject may trigger."><i></i><b>Admission</b><small>gateway → AuthZEN · act chain</small><em></em></div>
@@ -352,7 +352,7 @@
                 <tr><td class="mono">incorrect_num_skills</td><td>usage</td><td>usage was given a capability with more or fewer than one skill</td></tr>
               </tbody>
             </table>
-            <p class="how-note">This page describes the console's <em>preview</em> of the mapping check: the five steps are how the console reads a card and compares it with an intent. In this demo the IndyKite Agent Gateway in front of each agent does the rest for real - token introspection, whoami, the Intent Agent, the delegation chain and the admission decision - and, with the intent in hand, the comparison with the skills you may use on its card: an intent none of them covers is refused, and the delegated token carries only the evaluations that fit. The preview shows that comparison for every card of the fleet at once, and the usage step no A2A message has. The IBAC fleet page lists every card and every mapping the preview works from.</p>
+            <p class="how-note">This page describes the console's <em>preview</em> of the mapping check: the five steps are how the console reads a card and compares it with an intent. In this demo the IndyKite Agent Gateway in front of each agent does the rest for real - token validation, whoami, the Intent Agent, the delegation chain and the admission decision - and, with the intent in hand, the comparison with the skills you may use on its card: an intent none of them covers is refused, and the delegated token carries only the evaluations that fit. The preview shows that comparison for every card of the fleet at once, and the usage step no A2A message has. The IBAC fleet page lists every card and every mapping the preview works from.</p>
           </div>
         </article>
       </div>

@@ -319,6 +319,13 @@
             "all"
           ]
         },
+        "tokenValidation": {
+          "type": "string",
+          "enum": [
+            "offline",
+            "introspection"
+          ]
+        },
         "ibacUnmapped": {
           "type": "string",
           "enum": [

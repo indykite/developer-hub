@@ -26,7 +26,7 @@ are remote.
 ```text
 person ──Auth0 login──▶ access token (aud ibac-people)
 console ──A2A SendMessage · Bearer = the person's token──▶ iag-<agent> (Agent Gateway)
-    gateway ──introspect the token──▶ auth0-bridge (RFC 7662 over the tenant JWKS)
+    gateway ──validate the token: signature (Auth0's keys), issuer, expiry
             ──client credentials (its own M2M token)──▶ auth0-bridge ──▶ Auth0
             ──exchange persona + gateway token──▶ token-service ──▶ delegated token (X-IK-Token)
             ──whoami──▶ IndyKite platform
@@ -42,7 +42,7 @@ console ──AuthZEN evaluations / search──▶ IndyKite platform   (the dec
 What the console shows, live:
 
 - **Playground** - pick an identity and a gateway, send a prompt, watch the
-  ten-step pipeline (issue, introspect, exchange, whoami, admission, intent,
+  ten-step pipeline (issue, validate, exchange, whoami, admission, intent,
   forward, then the preview's discover and confirm, then audit), read the
   gateway's answer and the agent's reply, the intent as tickets with the
   platform's decision, the delegation chain as a handoff lane, and the
@@ -95,7 +95,7 @@ Deep links replay a beat: `/?persona=auth0%7C6aee62c9f745e80a6c6d0455&agent=trad
 | Path | What it is |
 | --- | --- |
 | `console/` | The showcase (FastAPI + static UI): Auth0 login (`app/auth.py`), gateway client, **mapping preview** (`app/ibac.py`), **fleet** (`app/fleet.py`, `data/fleet.json`), decision mapper, audit webhook and stream. Tests in `console/tests`. |
-| `auth0_bridge/` | The gateways' and the Intent Agent's identity-provider endpoint in front of Auth0: RFC 7662 introspection over the tenant JWKS and the token endpoint forwarded to Auth0. Copied from ibac-demo. |
+| `auth0_bridge/` | In front of Auth0: the token endpoint the gateways get their own tokens from (forwarded to Auth0, tokens kept until they expire) and RFC 7662 introspection over the tenant JWKS for the Intent Agent. Copied from ibac-demo. |
 | `agents/` | The fleet's stand-in A2A agent: one image, six containers. Serves its card from `fleet.json` and answers a message with a reply that names the skill and shows what the gateway forwarded. |
 | `iag-base-docker.yaml` | The settings every gateway of the fleet shares; each `iag-<agent>` service in the compose file extends it. |
 | `audit-config.template.yaml` | The gateways' audit delivery (webhook to the console); `make keys` renders it with the key. |
@@ -118,10 +118,10 @@ The console sends the prompt as an A2A `SendMessage` to the gateway of the
 chosen agent, with the person's Auth0 access token as Bearer. The gateway
 then does, in order, and audits each step:
 
-1. **Introspects** the Bearer at its identity provider, the `auth0-bridge`
-   (RFC 7662 over the tenant's JWKS). Only a token issued for the people's
-   API `ibac-people` is accepted; the three token guardrails fail here
-   with 401.
+1. **Validates** the Bearer itself: the signature against the keys Auth0
+   publishes, the issuer and the expiry. Only a token issued for the
+   people's API `ibac-people` is accepted; the three token guardrails fail
+   here with 401.
 2. **Exchanges** the person's token and its own at the Token Service (RFC
    8693): the delegated token carries `sub` = the persona and
    `act` = the gateway, so the chain grows by one hop per gateway.
@@ -538,18 +538,21 @@ Two issuers take part, and every token is a JWT:
 1. **Auth0** (`iss https://<tenant>/`). It issues the person's access token
    (`aud ibac-people`; every login is a Person) and each gateway's own
    client-credentials token (`sub <client_id>@clients`, `aud ibac-agents`,
-   or `intent_agent` for the call to the Intent Agent). Two facts shape the
-   wiring: the gateway validates the caller's token only by RFC 7662
-   introspection, under the same base URL as the client-credentials endpoint
-   it gets its own token from, and Auth0 publishes no introspection
-   endpoint. So the gateways'
-   identity provider is the `auth0-bridge` service: `POST /oauth/introspect`
-   verifies the JWT against the tenant JWKS and answers the RFC 7662 shape,
-   `POST /oauth/token` forwards the grant to Auth0. The gateway names the
-   audience of its own token itself
+   or `intent_agent` for the call to the Intent Agent). The gateway
+   validates the person's token itself (`identity_provider.validation.type:
+   offline`): it reads the tenant's keys from the issuer's discovery
+   document, keeps them, and checks the signature, that `iss` equals
+   `identity_provider.issuer` (with Auth0's trailing slash) and the expiry.
+   The gateways' identity provider endpoints are the `auth0-bridge`
+   service: `POST /oauth/token` forwards a gateway's client-credentials
+   grant to Auth0 and keeps the issued token until it is about to expire,
+   so a gateway that restarts does not make Auth0 issue a new one. The
+   gateway names the audience of its own token itself
    (`identity_provider.client_credential_audience: ibac-agents`), since Auth0
-   refuses a grant without one; the bridge is there for introspection, and
-   the grant passes through it because one base URL serves both.
+   refuses a grant without one. `POST /oauth/introspect` verifies a JWT
+   against the tenant JWKS and answers the RFC 7662 shape, which Auth0 does
+   not publish: the Intent Agent validates its caller this way, and so do
+   the gateways with `IAG_TOKEN_VALIDATION=introspection`.
    Callers of the bridge authenticate with their own M2M credentials, which
    the bridge verifies at Auth0; no client list lives in it.
 2. **The IndyKite Token Service** (`iss https://token-service.intent-ibac.local`).
@@ -588,10 +591,11 @@ HttpOnly cookie, never in the page's scripts. Clicking one of the demo's
 people starts a new login with that person's email as `login_hint`.
 
 The three token guardrails in the console are the failures the gateway
-catches at introspection: the id token in place of the access token (a real
-token of the tenant, but issued for the console and not for the people's
-API: 401, not issued for this agent), the access token with its signature
-broken (401, inactive at the bridge), and no token (401, missing bearer).
+catches when it validates the token: the id token in place of the access
+token (a real token of the tenant, but issued for the console and not for
+the people's API: 401, not issued for this agent), the access token with its
+signature broken (401, the signature does not verify), and no token (401,
+missing bearer).
 
 ## What the decision step can and cannot show
 

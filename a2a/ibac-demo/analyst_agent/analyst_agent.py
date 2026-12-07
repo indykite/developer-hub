@@ -170,6 +170,12 @@ MCP_SETUP_TIMEOUT = float(os.getenv("MCP_SETUP_TIMEOUT", "20"))
 # before being rebuilt. Keep it below the access-token lifetime; 0 restores
 # the old behavior of a fresh session per request.
 MCP_SESSION_TTL = float(os.getenv("MCP_SESSION_TTL", "300"))
+# How this agent's own code runs a knowledge query: "execute" calls the generic
+# ciq_execute tool with the query's id, "tool" calls the tool the MCP server
+# names after the query. Only the tool of a query carries what the query is
+# for, so only "tool" lets a gateway with IBAC on check the call against the
+# intent.
+CIQ_CALL_STYLE = (os.getenv("CIQ_CALL_STYLE") or "execute").strip().lower()
 CIQ_QUERY_STOCK_PRICE = os.getenv("CIQ_QUERY_STOCK_PRICE", "").strip() or "get-stock-quote"
 CIQ_QUERY_PURCHASE_LIMIT = os.getenv("CIQ_QUERY_PURCHASE_LIMIT", "").strip() or "get-stock-trade-threshold"
 CIQ_QUERY_STORE_DECISION = os.getenv("CIQ_QUERY_STORE_DECISION", "").strip() or "store-decision"
@@ -820,16 +826,20 @@ def _backend_note(alias: str) -> str:
     return f"[backend: {alias}] " if alias else ""
 
 
+def _ciq_call(query_id: str, input_params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Return the MCP tool name and arguments that run a knowledge query, by CIQ_CALL_STYLE."""
+    if CIQ_CALL_STYLE == "tool":
+        return query_id, {"input_params": input_params}
+    return "ciq_execute", {"id": query_id, "input_params": input_params}
+
+
 def _make_max_purchase_amount_tool(session: ClientSession) -> StructuredTool:
     """Create a LangChain tool: max purchase amount = floor(purchase_limit / stock_price)."""
 
     async def _invoke(user_id: str, ticker: str) -> str:
         try:
             _logger.info("Calling CIQ_QUERY_STOCK_PRICE: %s", CIQ_QUERY_STOCK_PRICE)
-            price_result = await session.call_tool(
-                "ciq_execute",
-                {"id": CIQ_QUERY_STOCK_PRICE, "input_params": {"ticker": ticker}},
-            )
+            price_result = await session.call_tool(*_ciq_call(CIQ_QUERY_STOCK_PRICE, {"ticker": ticker}))
             _logger.info("Stock price result: %s", price_result)
             price_str = _format_call_tool_result(price_result)
             ticker_price = _parse_number_from_ciq_result(price_str)
@@ -838,8 +848,7 @@ def _make_max_purchase_amount_tool(session: ClientSession) -> StructuredTool:
 
             _logger.info("Calling CIQ_QUERY_PURCHASE_LIMIT: %s", CIQ_QUERY_PURCHASE_LIMIT)
             limit_result = await session.call_tool(
-                "ciq_execute",
-                {"id": CIQ_QUERY_PURCHASE_LIMIT, "input_params": {"customer_external_id": user_id}},
+                *_ciq_call(CIQ_QUERY_PURCHASE_LIMIT, {"customer_external_id": user_id}),
             )
             _logger.info("Purchase limit result: %s", limit_result)
             limit_str = _format_call_tool_result(limit_result)

@@ -643,7 +643,7 @@ function paintPipeline(trace) {
     return;
   }
   if (unresolvedRecord(gw)) {
-    setStep("introspect", "done", "active at the bridge");
+    setStep("introspect", "done", "valid token of the tenant");
     const exch = exchangeRecord(trace);
     setStep("exchange", exch ? "done" : "warn", exch ? `${who} → act ${exch.actor}` : "no Token Service record");
     setStep("whoami", "fail", `HTTP 401 · ${UNRESOLVED_TEXT}`);
@@ -652,12 +652,12 @@ function paintPipeline(trace) {
     return;
   }
   if (gw.kind === "refused" && gw.http_status === 401) {
-    setStep("introspect", "fail", `HTTP 401 · ${gw.error_text || "refused at the bridge"}`);
+    setStep("introspect", "fail", `HTTP 401 · ${gw.error_text || "token refused"}`);
     STEPS.slice(2, 9).forEach((s) => setStep(s, "skip"));
     setStep("audit", gwRecords(trace).length ? "done" : "warn", gwRecords(trace).length ? "refusal audited" : "no gateway record");
     return;
   }
-  setStep("introspect", "done", "active at the bridge");
+  setStep("introspect", "done", "valid token of the tenant");
   const ex = exchangeRecord(trace);
   setStep("exchange", ex ? "done" : "warn", ex ? `${who} → act ${ex.actor}${intentExchanged(trace) ? " · again with the intent" : ""}` : "no Token Service record");
   const adm = admissionRecord(trace);
@@ -936,7 +936,7 @@ function renderHandoff(trace) {
 
 const ACTORS = [
   ["console", "console", "login · A2A client"],
-  ["idp", "auth0-bridge", "introspection · client tokens → Auth0"],
+  ["idp", "auth0-bridge", "client tokens → Auth0 · introspection"],
   ["gateway", "gateway", "Agent Gateway"],
   ["ts", "token-service", "RFC 8693 exchange"],
   ["platform", "platform", "whoami · AuthZEN"],
@@ -967,10 +967,11 @@ function renderActors(trace) {
   if (gw.transport_error) hops.push(["console", "gateway", "SendMessage (A2A JSON-RPC)", "unreachable", "fail"]);
   else hops.push(["console", "gateway", "SendMessage (A2A JSON-RPC)", `HTTP ${gw.http_status} · ${ms(gw.latency_ms)} · ${t.bearer_kind}`, gw.http_status < 400 ? "ok" : "fail"]);
   const reached = !gw.transport_error;
-  // 2. introspection of the caller's token at the bridge (verified against the tenant's keys)
-  if (!reached) hops.push(["gateway", "idp", "/oauth/introspect · RFC 7662", "—", "skip"]);
-  else if (gw.http_status === 401 && !unresolvedRecord(gw)) hops.push(["gateway", "idp", "/oauth/introspect · RFC 7662", trace.auth_mode === "none" ? "no token to introspect" : `inactive or wrong audience · ${t.bearer_kind}`, "fail"]);
-  else hops.push(["gateway", "idp", "/oauth/introspect · RFC 7662", `active · ${t.subject?.sub || "—"} · aud ${audList(t.subject?.aud)}`, "ok"]);
+  // 2. the gateway validates the caller's token itself, against the tenant's keys
+  const VALIDATE = "validates the token · signature, issuer, expiry";
+  if (!reached) hops.push(["gateway", "gateway", VALIDATE, "—", "skip"]);
+  else if (gw.http_status === 401 && !unresolvedRecord(gw)) hops.push(["gateway", "gateway", VALIDATE, trace.auth_mode === "none" ? "no token to validate" : `invalid or wrong audience · ${t.bearer_kind}`, "fail"]);
+  else hops.push(["gateway", "gateway", VALIDATE, `valid · ${t.subject?.sub || "—"} · aud ${audList(t.subject?.aud)}`, "ok"]);
   // 3. client credentials for the gateway itself (actor) and for the Intent Agent: the bridge forwards them to Auth0
   hops.push(["gateway", "idp", "/oauth/token · client_credentials → Auth0", reached && (gw.http_status !== 401 || unresolvedRecord(gw)) ? "the gateway's own M2M token (kept until it expires)" : "not reached", reached && (gw.http_status !== 401 || unresolvedRecord(gw)) ? "ok" : "skip"]);
   // 4. exchange at the Token Service

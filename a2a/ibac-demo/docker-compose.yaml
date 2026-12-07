@@ -7,8 +7,7 @@
 #   docker build -t weather-agent:ibac-demo ./weather_agent
 #
 # or use the make command. The ibac-demo tag keeps these images apart from
-# the sibling demos' :latest and :token-exchange builds of the same service
-# names. The project name fixes container, network and volume names
+# the sibling demo's :latest builds of the same service names. The project name fixes container, network and volume names
 # (ibac-demo-<service>-1, ibac-demo_<volume>) whatever the folder is called,
 # and the host ports (3300, 7001-7006, 9102, 9881-9889, 9000) are disjoint
 # from the siblings' so the stacks can run side by side.
@@ -119,13 +118,14 @@ services:
       - "host.docker.internal:host-gateway"
     command: python app.py --host 0.0.0.0 --port 3300
 
-  # Auth0 bridge - the gateways' identity provider endpoint (see
-  # auth0_bridge/README.md). Auth0 publishes no RFC 7662 introspection
-  # endpoint, which is the only way a gateway validates the user's access
-  # token (and the Intent Agent its bearer); the bridge answers it by
-  # verifying Auth0's JWTs against the tenant JWKS, and forwards the
-  # gateways' client-credentials grants to Auth0 with the agents' audience
-  # added. Not published on the host; a member of every gateway network.
+  # Auth0 bridge (see auth0_bridge/README.md). Two jobs. It forwards the
+  # gateways' client-credentials grants to Auth0, with the agents' audience
+  # added, and keeps the issued tokens, so a gateway that restarts gets its
+  # token back. And it answers RFC 7662 introspection, which Auth0 does not
+  # publish, by verifying Auth0's JWTs against the tenant JWKS: the Intent
+  # Agent validates its bearer this way. The gateways validate the user's
+  # token themselves (iag-base-docker.yaml). Not published on the host; a
+  # member of every gateway network.
   auth0-bridge:
     image: auth0-bridge:ibac-demo
     #    build:
@@ -164,7 +164,7 @@ services:
     # another image as TOKEN_SERVICE_IMAGE. Keep it in step with the gateways'
     # AGENT_GATEWAY_IMAGE: a gateway with IBAC on passes the intent on and
     # needs a Token Service that writes it into the token.
-    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.117.6@sha256:5de92899b0ff9a38ff7edaedf3df22e05051ffd9aaac48fbb58ef3ef5a801dac}
+    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.120.2@sha256:087a1e9aa072c9a1d660b08c42eb6230c50a53618a0022a6334d7d8c76b18309}
     # The image is linux/amd64 only - request it explicitly so arm64 hosts
     # (Apple Silicon) pull it under emulation instead of failing with
     # "no matching manifest".
@@ -346,6 +346,10 @@ services:
       # Reuse window (seconds) for the per-user MCP session; 0 = new session
       # per request. Keep below the access-token lifetime.
       MCP_SESSION_TTL: ${MCP_SESSION_TTL:-300}
+      # How the agent's own code runs a knowledge query: execute = the generic
+      # ciq_execute tool, tool = the tool named after the query (the one a
+      # gateway with IBAC on can check against the intent).
+      CIQ_CALL_STYLE: ${CIQ_CALL_STYLE:-execute}
       GEMINI_ENABLED: ${GEMINI_ENABLED}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       GEMINI_MODEL: ${GEMINI_MODEL}
@@ -435,6 +439,10 @@ services:
       # Reuse window (seconds) for per-user MCP sessions; 0 = new session per
       # request. Keep below the access-token lifetime.
       MCP_SESSION_TTL: ${MCP_SESSION_TTL:-300}
+      # How the agent's own code runs a knowledge query: execute = the generic
+      # ciq_execute tool, tool = the tool named after the query (the one a
+      # gateway with IBAC on can check against the intent).
+      CIQ_CALL_STYLE: ${CIQ_CALL_STYLE:-execute}
       GEMINI_ENABLED: ${GEMINI_ENABLED}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       GEMINI_MODEL: ${GEMINI_MODEL}
@@ -580,6 +588,10 @@ services:
       # Reuse window (seconds) for the per-user MCP session; 0 = new session
       # per request. Keep below the access-token lifetime.
       MCP_SESSION_TTL: ${MCP_SESSION_TTL:-300}
+      # How the agent's own code runs a knowledge query: execute = the generic
+      # ciq_execute tool, tool = the tool named after the query (the one a
+      # gateway with IBAC on can check against the intent).
+      CIQ_CALL_STYLE: ${CIQ_CALL_STYLE:-execute}
       INDYKITE_BASE_URL: ${INDYKITE_BASE_URL}
       CIQ_QUERY_HQ_WEATHER: ${CIQ_QUERY_HQ_WEATHER:-get-hq-weather}
       LOG_LEVEL: ${LOG_LEVEL}

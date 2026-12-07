@@ -52,7 +52,7 @@ intentAgent:
 tokenService:
   image:
     repository: docker.io/indykite/token-service
-    tag: "2.117.6@sha256:5de92899b0ff9a38ff7edaedf3df22e05051ffd9aaac48fbb58ef3ef5a801dac"
+    tag: "2.120.2@sha256:087a1e9aa072c9a1d660b08c42eb6230c50a53618a0022a6334d7d8c76b18309"
     pullPolicy: IfNotPresent
   port: 8102
   # Must equal idp.client_auth.client_id inside token-service.yaml.
@@ -108,12 +108,15 @@ redis:
 gateway:
   image:
     repository: indykite/agent-gateway
-    tag: 2.117.6@sha256:3c1e46a031c7294cb1282b5bdfcbf27088d2421fb4ae8d8fc47267c4ac91bed1
+    tag: 2.120.2@sha256:a697daf6cae69f614a21593534b1dca48e5c89ad8f2fd1e968a921eb146692aa
     pullPolicy: IfNotPresent
   logLevel: info
   authzenCacheTtl: 30s
   # What the agent receives in Authorization next to the delegated token: none, correct_audience or all.
   authorizationForward: none
+  # How a gateway validates the person's token: offline (itself, with the keys
+  # Auth0 publishes) or introspection (it asks the bridge about every token).
+  tokenValidation: offline
   # How long a gateway keeps an agent's card before reading it again.
   a2aCacheTtl: 5s
   # A skill without x-coaz-mappings: allow (covers every intent) or deny (covers none).

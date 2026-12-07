@@ -72,8 +72,9 @@ ALGORITHMS = ["RS256"]
 
 app = FastAPI(title="auth0-bridge", docs_url=None, redoc_url=None)
 
-# (client_id, sha256 of the secret, the grant's other parameters) -> (Auth0's answer, monotonic
-# time it expires at). In memory only: a restart of the bridge forgets every token.
+# (client_id, sha256 of the secret, the grant's other parameters) -> (Auth0's answer, wall-clock
+# time it expires at). Wall-clock, not monotonic: a token expires by the calendar, and a monotonic
+# clock stands still while the host sleeps. In memory only: a restart of the bridge forgets every token.
 TokenKey = tuple[str, str, tuple[tuple[str, str], ...]]
 _tokens: dict[TokenKey, tuple[dict, float]] = {}
 # One lock per grant being answered, with the number of callers holding or waiting for it. An
@@ -163,7 +164,7 @@ def _keep_token(key: TokenKey, body: dict, lifetime: float) -> None:
     Expired tokens are dropped first; when the limit is still reached, the token closest to its
     expiry makes room.
     """
-    now = time.monotonic()
+    now = time.time()
     for expired in [k for k, (_, expires_at) in _tokens.items() if expires_at <= now]:
         del _tokens[expired]
     if TOKEN_CACHE_MAX_ENTRIES < 1:
@@ -189,7 +190,7 @@ async def _client_credentials(
     key = (client_id, hashlib.sha256(secret.encode()).hexdigest(), asked)
     async with _token_lock(key):
         kept = _tokens.get(key)
-        remaining = kept[1] - time.monotonic() if kept else 0
+        remaining = kept[1] - time.time() if kept else 0
         if kept and remaining > TOKEN_CACHE_MIN_REMAINING:
             return HTTPStatus.OK, {**kept[0], "expires_in": int(remaining)}
         _tokens.pop(key, None)

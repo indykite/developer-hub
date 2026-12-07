@@ -147,7 +147,11 @@ spec:
               value: {{ $root.Values.auth0.peopleAudience | quote }}
             {{- include "demo.secretEnv" (dict "name" "JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID" "secret" $env "key" (printf "%s_IDP_CLIENT_ID" .envPrefix)) | nindent 12 }}
             {{- include "demo.secretEnv" (dict "name" "JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET" "secret" $env "key" (printf "%s_IDP_CLIENT_SECRET" .envPrefix)) | nindent 12 }}
-            # The identity provider: Auth0 through the bridge.
+            # The person's token: validated by the gateway (offline) or asked
+            # about at the bridge (introspection).
+            - name: JARVIS_IDENTITY_PROVIDER_VALIDATION_TYPE
+              value: {{ $root.Values.gateway.tokenValidation | quote }}
+            # The identity provider endpoints: Auth0 through the bridge.
             - name: JARVIS_IDENTITY_PROVIDER_BASE_URL
               value: {{ printf "http://%s:%d" $bridge (int $root.Values.bridge.port) | quote }}
             - name: JARVIS_IDENTITY_PROVIDER_INTROSPECT_ENDPOINT

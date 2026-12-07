@@ -367,7 +367,7 @@ audience `intent_agent` and sends the same `SendMessage` this console sends,
 before forwarding the request; the intent is logged alongside the
 authorization decision. Wiring that up needs a real IdP for the user's token
 and a platform Token Introspect configuration that trusts it - the setup the
-[iag-token-exchange](../iag-token-exchange) demo already has. Putting that
+[ibac-demo](../ibac-demo) already has. Putting that
 gateway in front of this stack is the next step; the console's prompt path
 would then be `console → gateway → protected agent`, with the gateway calling
 the Intent Agent on the way.

@@ -4,13 +4,14 @@ Demonstrates the IndyKite Agent Gateway, a smart, context-enabled gateway that
 secures A2A and MCP communication channels, together with the **IndyKite
 Token Service** (the delegation chain in `X-IK-Token`, growing hop by hop)
 and the **IndyKite Intent Agent** (what each prompt *means*, before it is
-forwarded). It is the `iag-token-exchange` demo with three changes:
+forwarded). Three things set it apart from `iag-mcp-demo`:
 
 - **People are Auth0 users.** Every login - staff and customers alike - is a
   `Person` whose `external_id` is the Auth0 subject of their token
   (`auth0|…`), and families are in the graph: parents, minors, guardians.
-  No other identity provider is involved; a small bridge gives the gateways
-  the RFC 7662 introspection endpoint Auth0 does not publish.
+  No other identity provider is involved: the gateways validate Auth0's
+  tokens themselves, and a small bridge keeps the agents' own tokens and
+  answers the Intent Agent's token introspection.
 - **The Intent Agent sits in the flow** (compose profile `intent`): the
   orchestrator gateway asks it for the intent of every prompt and the
   console shows the answer beside the authorization decisions.
@@ -23,9 +24,9 @@ One prompt, end to end (`Who am I? Show my profile.` as Millicent):
 
 ```text
 browser ──Auth0 login (code + PKCE, audience ibac-console)──▶ console
-console ──U (Auth0 access token)──▶ orchestrator-iag   introspect U at auth0-bridge · Token Service exchange → D1 (sub: auth0|…, act: orchestrator) · admission: AuthZEN CAN_TRIGGER on Agent/orchestrator with chain [orchestrator] · ask the Intent Agent
+console ──U (Auth0 access token)──▶ orchestrator-iag   validate U (Auth0's keys) · Token Service exchange → D1 (sub: auth0|…, act: orchestrator) · admission: AuthZEN CAN_TRIGGER on Agent/orchestrator with chain [orchestrator] · ask the Intent Agent
                                     └─▶ orchestrator   Authorization=U + X-IK-Token=D1; LLM picks query_retriever, forwards both
-U + D1 ───────────────────────────▶ retriever-iag      introspect U · introspect D1 at the Token Service · exchange D1 → D2 (act: retriever→orchestrator) · admission with chain [orchestrator, retriever]
+U + D1 ───────────────────────────▶ retriever-iag      validate U · introspect D1 at the Token Service · exchange D1 → D2 (act: retriever→orchestrator) · admission with chain [orchestrator, retriever]
                                     └─▶ retriever      Authorization=U + X-IK-Token=D2; LLM picks ciq_execute(get-self) → mcp-iag
 U + D2 ───────────────────────────▶ mcp-iag            admission: chain [orchestrator, retriever, mcp] = wf1's path of agents ✓ · exchange D2 → D3
                                     └─▶ platform MCP   Authorization=U + X-IK-Token=D3 → CIQ get-self runs against the graph → "You are Millicent…"
@@ -105,9 +106,9 @@ from the Intent Agent's evaluations to the platform's answers
 
 ### `auth0_bridge`
 
-The gateways' identity-provider endpoint in front of Auth0: RFC 7662
-introspection of Auth0 JWTs (verified against the tenant JWKS) and a
-passthrough of the token endpoint that adds the agents' audience. See
+A small service in front of Auth0: a passthrough of the token endpoint that
+adds the agents' audience and keeps the issued tokens across gateway
+restarts, and RFC 7662 introspection of Auth0 JWTs for the Intent Agent. See
 [Auth0 as the identity provider](#auth0-as-the-identity-provider-auth0-bridge)
 and [`auth0_bridge/README.md`](auth0_bridge/README.md).
 
@@ -203,7 +204,7 @@ disjoint from the sibling demos, so they can run side by side):
 | Service (host port) | Role | Profile |
 | --- | --- | --- |
 | console `:3300` | the web UI, Auth0 login | base |
-| `auth0-bridge` (internal `:8090`) | RFC 7662 introspection + token endpoint for the gateways and the Intent Agent | base |
+| `auth0-bridge` (internal `:8090`) | token endpoint for the gateways (keeps their tokens) + RFC 7662 introspection for the Intent Agent | base |
 | `token-service` `:9102` | issues the delegation tokens for every gateway | base |
 | `orchestrator-iag` `:9881` → `orchestrator` `:7001` | entry gateway (asks the Intent Agent) and the orchestrator | base |
 | `retriever-iag` `:9882` → `retriever` `:7002` | graph + AuthZEN via `mcp-iag` | base |
@@ -393,8 +394,8 @@ make intent-agent-image INTENT_AGENT_SRC=/path/to/intent-agent   # only to test 
 ```
 
 Every image is tagged `:ibac-demo`, so this stack and the sibling demos
-(`iag-mcp-demo` builds `:latest`, `iag-token-exchange` `:token-exchange`)
-coexist on one Docker host. The Intent Agent is not built here: the stack
+(`iag-mcp-demo` builds `:latest`) coexist on one Docker host. The Intent
+Agent is not built here: the stack
 runs the published [`indykite/intent-agent`](https://hub.docker.com/r/indykite/intent-agent)
 image, pinned by digest in compose; `INTENT_AGENT_IMAGE` overrides it for a
 local build of the [public repo](https://github.com/indykite/intent-agent).
@@ -510,37 +511,48 @@ Keep the latter in sync with the `kbac` section of instant-stack
 
 ### Auth0 as the identity provider (auth0-bridge)
 
-Two facts shape the identity side:
+Three facts shape the identity side:
 
-- The gateway validates the user's access token only by **RFC 7662
-  introspection** at its identity provider, under the same base URL as the
-  client-credentials endpoint it gets its own actor token from. Auth0
-  publishes no introspection endpoint, and its client-credentials grant
-  needs an `audience` the gateway does not send.
+- The gateway validates the user's access token **itself**
+  (`JARVIS_IDENTITY_PROVIDER_VALIDATION_TYPE: offline`): the signature
+  against the keys the tenant publishes, the `iss` against
+  `JARVIS_IDENTITY_PROVIDER_ISSUER` (with Auth0's trailing slash), and the
+  expiry. Auth0 publishes no RFC 7662 introspection endpoint, and for its
+  JWTs none is needed. A token Auth0 would revoke stays valid until it
+  expires; Auth0 revokes only refresh tokens, so nothing changes.
+- Auth0's client-credentials grant needs an `audience`, and issues a new
+  token on every grant; the tenant counts them.
 - The Token Service introspects only the tokens it signed itself; its
   `token_introspection` matchers validate the subject and actor tokens of an
   **exchange** (offline, against the tenant JWKS), which is all it needs.
+  The Intent Agent validates its bearer only by RFC 7662 introspection.
 
-So the gateways' identity provider is the `auth0-bridge` service
-(`JARVIS_IDENTITY_PROVIDER_BASE_URL: http://auth0-bridge:8090`):
+So the stack keeps one small service in front of Auth0, `auth0-bridge`, as
+the gateways' token endpoint
+(`JARVIS_IDENTITY_PROVIDER_BASE_URL: http://auth0-bridge:8090`) and as the
+Intent Agent's introspection endpoint:
 
 ```text
+POST /oauth/token        → https://<tenant>/oauth/token, adding audience=ibac-agents when the grant names none;
+                         a client-credentials token is kept and handed back until it is about to expire
 POST /oauth/introspect   verify the JWT against https://<tenant>/.well-known/jwks.json (signature, iss, exp)
                          → {active, sub, aud, iss, exp, iat, scope, client_id}; anything else → {active: false}
-POST /oauth/token        → https://<tenant>/oauth/token, adding audience=ibac-agents when the grant names none
 ```
 
-Callers of the introspection endpoint authenticate with their own M2M
-credentials; the bridge verifies them with a client-credentials grant at
-Auth0 and caches the result, so no client list exists in its configuration.
 The token endpoint is hit rarely: the gateway keeps each client-credentials
 token until shortly before the `expires_in` Auth0 answers (24 hours by
-default, set per API in the tenant), so the bridge forwards one grant per
-gateway and audience per token lifetime.
-The Intent Agent uses the same endpoint (`INTROSPECT_URL`). The audience of
-an introspected token is not enforced by the bridge: the gateway checks it
-against `JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES` (`ibac-console`),
-the Intent Agent against `EXPECTED_TOKEN_AUDIENCE`.
+default, set per API in the tenant), and the bridge keeps it across gateway
+restarts, so Auth0 issues one token per gateway and audience per token
+lifetime.
+The introspection endpoint serves the Intent Agent (`INTROSPECT_URL`). Its
+callers authenticate with their own M2M credentials; the bridge verifies
+them with a client-credentials grant at Auth0 and caches the result, so no
+client list exists in its configuration. The audience of an introspected
+token is not enforced by the bridge: the Intent Agent checks it against
+`EXPECTED_TOKEN_AUDIENCE`. A gateway checks the audience of the user's token
+itself, against `JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES`
+(`ibac-console`). `IAG_TOKEN_VALIDATION=introspection` makes the gateways
+ask the bridge about every token instead of validating it themselves.
 
 The Token Service exchanges need no bridge: the user's token and the
 gateway's actor token are Auth0 JWTs, matched by issuer + audience and
@@ -655,7 +667,13 @@ limit (`data check` card). The tools without a mapping (`authzen_*`,
 `ciq_execute`, `store-decision`, `get-decisions`) are not checked.
 `IBAC_MCP_ENABLED=false` switches this gateway's check off and keeps the
 others. The agent gateways behind the orchestrator, and the Drive gateway,
-have IBAC off. Beside
+have IBAC off.
+
+`CIQ_CALL_STYLE=tool` makes the agents' own code (the HQ weather lookup, the
+share purchase calculation) call the tool named after a knowledge query,
+which carries the mapping, so `mcp-iag` checks those calls too. The default,
+`execute`, calls the generic `ciq_execute`, which carries no mapping and is
+therefore never compared with the intent. Beside
 the gateway's own cards, the console previews the discovery decision on every INTENT card from the
 orchestrator's raw card (`IBAC_CARD_URL`): "matches query-erp" for an invoice
 prompt, "no skill matches" for an intent outside the agent's declared skills. Note what
@@ -896,10 +914,17 @@ environment.
 - **OAuth redirect mismatch / `invalid_request` at login**: the Auth0
   console application must list `http://${CHATBOT_HOST}:${CHATBOT_PORT}/auth/callback`
   as callback URL and `http://${CHATBOT_HOST}:${CHATBOT_PORT}/` as logout URL.
-- **Opaque access token / `active: false` for a freshly logged-in user**:
-  the console did not request the audience (`ID_SERVER_AUDIENCE`, compose
-  sets it from `AUTH0_CONSOLE_AUDIENCE`) or the API does not exist in the
-  tenant - Auth0 then issues an opaque token the bridge cannot verify.
+- **`401` for a freshly logged-in user, the gateway log says the token is
+  opaque or inactive**: the console did not request the audience
+  (`ID_SERVER_AUDIENCE`, compose sets it from `AUTH0_CONSOLE_AUDIENCE`) or
+  the API does not exist in the tenant - Auth0 then issues an opaque token
+  nobody can verify.
+- **`401` and the gateway log shows the token's `iss` next to the `issuer`
+  it was compared with**: the two differ, usually by Auth0's trailing
+  slash; `JARVIS_IDENTITY_PROVIDER_ISSUER` is built from `AUTH0_DOMAIN`.
+- **`502` on the first request after a start**: the gateway could not fetch
+  the tenant's keys (`https://<tenant>/.well-known/openid-configuration`);
+  it needs outbound access to Auth0.
 - **`401` from a gateway with `the access token is not issued for this
   agent`**: the token's `aud` does not contain the console audience; check
   the API identifier against `AUTH0_CONSOLE_AUDIENCE`.

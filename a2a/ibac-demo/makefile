@@ -1,7 +1,6 @@
-# Every image carries the ibac-demo tag: the sibling demos build the same
-# service names under :latest and :token-exchange, and distinct tags let the
-# stacks coexist on one Docker host without one app's `make` replacing the
-# other's images.
+# Every image carries the ibac-demo tag: the sibling iag-mcp-demo builds the
+# same service names under :latest, and distinct tags let the stacks coexist
+# on one Docker host without one app's `make` replacing the other's images.
 TAG := ibac-demo
 
 default:
