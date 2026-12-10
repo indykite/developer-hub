@@ -90,6 +90,8 @@ const CODE = {
 };
 
 const state = { me: null, config: null, busy: false, scene: null };
+// The scene waiting for another person to log in: the login reloads the page, so it is kept for the tab.
+const PENDING_SCENE = "delegated-token-pending-scene";
 
 async function getJSON(url, options) {
   const response = await fetch(url, options);
@@ -119,6 +121,7 @@ function renderWho() {
     list.append(item);
   }
   $("#run").disabled = state.busy || !state.me?.logged_in;
+  renderScenes();
   $("#runHint").textContent = state.me?.logged_in ? "" : "Log in as one of the people first.";
 }
 
@@ -130,6 +133,8 @@ function renderScenes() {
   SCENES.forEach((scene, index) => {
     const button = el("button", `${scene.tone}${state.scene === scene.id ? " active" : ""}`);
     button.type = "button";
+    // A scene chosen while a request is pending would show that request's result under the new scene.
+    button.disabled = state.busy;
     button.append(el("span", "num", String(index + 1)), el("b", "", scene.title), el("small", "", scene.note));
     button.addEventListener("click", () => applyScene(scene));
     wrap.append(button);
@@ -137,6 +142,7 @@ function renderScenes() {
 }
 
 function applyScene(scene) {
+  if (state.busy) return;
   state.scene = scene.id;
   document.querySelector(`input[name="route"][value="${scene.route}"]`).checked = true;
   document.querySelector(`input[name="auth"][value="${scene.auth}"]`).checked = true;
@@ -146,9 +152,11 @@ function applyScene(scene) {
   renderCode();
   if (scene.person && state.me?.email !== scene.person) {
     const person = (state.config?.people || []).find((p) => p.email === scene.person);
-    $("#runHint").textContent = `This scene needs ${person?.name || scene.person}: log in as them, then send.`;
+    sessionStorage.setItem(PENDING_SCENE, scene.id);
+    $("#runHint").textContent = `This scene needs ${person?.name || scene.person}: log in as them and it runs.`;
     return;
   }
+  sessionStorage.removeItem(PENDING_SCENE);
   if (state.me?.logged_in) run();
 }
 
@@ -303,6 +311,7 @@ function listen() {
 async function run() {
   if (state.busy || !state.me?.logged_in) return;
   state.busy = true;
+  sessionStorage.removeItem(PENDING_SCENE);
   renderWho();
   const banner = $("#banner");
   banner.className = "banner busy";
@@ -379,6 +388,9 @@ async function start() {
   listen();
   loadHealth();
   setInterval(loadHealth, 15000);
+  // A scene that sent the person to the login page runs once they are back as the person it needs.
+  const pending = SCENES.find((scene) => scene.id === sessionStorage.getItem(PENDING_SCENE));
+  if (pending && state.me?.email === pending.person) applyScene(pending);
 }
 
 start();
