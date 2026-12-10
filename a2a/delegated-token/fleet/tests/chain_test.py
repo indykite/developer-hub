@@ -10,6 +10,7 @@ import rig
 
 @pytest.fixture(scope="module")
 def fleet():
+    """Run the fleet behind stand-in gateways for the tests of this module."""
     running = rig.start()
     yield running
     running.stop()
@@ -41,11 +42,13 @@ def send(fleet, route, *, plain_at=(), token=rig.PERSON_TOKEN, shipment="KX-2210
     assert task["status"]["state"] == "TASK_STATE_COMPLETED"
     parts = [part for artifact in task["artifacts"] for part in artifact["parts"]]
     text = " ".join(part["text"] for part in parts if "text" in part)
-    trace = next(part["data"]["trace"] for part in parts if "data" in part)
+    trace = next((part["data"]["trace"] for part in parts if "data" in part), None)
+    assert trace is not None, "the agent answered without a trace"
     return 200, text, trace
 
 
 def test_the_token_reaches_the_mcp_server_with_both_gateways_in_its_chain(fleet):
+    """The token reaches the MCP server with both gateways in its chain."""
     status, text, trace = send(fleet, "track")
     assert status == 200
     assert "KX-2210" in text
@@ -60,6 +63,7 @@ def test_the_token_reaches_the_mcp_server_with_both_gateways_in_its_chain(fleet)
 
 
 def test_the_chain_grows_by_one_gateway_on_every_hop(fleet):
+    """The chain grows by one gateway on every hop."""
     status, text, trace = send(fleet, "customs")
     assert status == 200
     assert "commercial invoice missing" in text
@@ -72,6 +76,7 @@ def test_the_chain_grows_by_one_gateway_on_every_hop(fleet):
 
 
 def test_without_the_package_the_next_gateway_refuses_the_call(fleet):
+    """Without the package the next gateway refuses the call."""
     status, text, trace = send(fleet, "track", plain_at=["concierge"])
     assert status == 200
     call = trace["calls"][0]
@@ -81,12 +86,14 @@ def test_without_the_package_the_next_gateway_refuses_the_call(fleet):
 
 
 def test_a_plain_a2a_call_is_refused_too(fleet):
+    """A plain A2A call is refused too."""
     _, _, trace = send(fleet, "customs", plain_at=["concierge"])
     call = trace["calls"][0]
     assert (call["protocol"], call["mode"], call["ok"], call["status"]) == ("a2a", "plain", False, 401)
 
 
 def test_the_break_can_be_at_the_second_hop(fleet):
+    """The break can be at the second hop."""
     _, _, trace = send(fleet, "customs", plain_at=["customs"])
     first = trace["calls"][0]
     assert first["ok"]
@@ -95,6 +102,7 @@ def test_the_break_can_be_at_the_second_hop(fleet):
 
 
 def test_the_package_keeps_the_token_from_a_target_that_does_not_announce(fleet):
+    """The package keeps the token from a target that does not announce."""
     _, _, trace = send(fleet, "rates")
     call = trace["calls"][0]
     assert (call["target"], call["mode"], call["ok"]) == ("partner-rates", "package", True)
@@ -102,6 +110,7 @@ def test_the_package_keeps_the_token_from_a_target_that_does_not_announce(fleet)
 
 
 def test_a_plain_client_leaks_a_token_set_by_hand(fleet):
+    """A plain client leaks a token set by hand."""
     _, _, trace = send(fleet, "rates", plain_at=["concierge"])
     leaked = trace["calls"][0]["hop"]["received"]
     assert leaked["present"]
@@ -109,5 +118,6 @@ def test_a_plain_client_leaks_a_token_set_by_hand(fleet):
 
 
 def test_the_entry_gateway_refuses_a_call_without_a_token(fleet):
+    """The entry gateway refuses a call without a token."""
     status, _, _ = send(fleet, "track", token=None)
     assert status == 401

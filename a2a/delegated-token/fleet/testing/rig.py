@@ -42,6 +42,7 @@ _HOP_BY_HOP = {
 
 
 def free_port() -> int:
+    """A loopback port that is free now."""
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         return sock.getsockname()[1]
@@ -60,6 +61,7 @@ def gateway(name: str, protocol: str, base_url: str, upstream: str) -> Starlette
     """The stand-in gateway `name` at `base_url`, in front of the A2A agent or MCP server at `upstream`."""
 
     async def card(_: Request) -> JSONResponse:
+        """Serve the agent's card as a gateway does: its own URL, and the extension announced."""
         async with httpx.AsyncClient() as client:
             body = (await client.get(f"{upstream}/.well-known/agent-card.json")).json()
         for interface in body.get("supportedInterfaces", []):
@@ -68,9 +70,11 @@ def gateway(name: str, protocol: str, base_url: str, upstream: str) -> Starlette
         return JSONResponse(body)
 
     async def resource_metadata(_: Request) -> JSONResponse:
+        """Announce the extension for the MCP endpoint (RFC 9728)."""
         return JSONResponse({"resource": f"{base_url}/mcp", "mcp_extensions": {MCP_EXTENSION_ID: {}}})
 
     async def forward(request: Request) -> Response:
+        """Refuse a call without a token, otherwise forward it with a token one gateway longer."""
         delegated = request.headers.get(DELEGATED_TOKEN_HEADER)
         bearer = request.headers.get("authorization", "")
         if delegated:
@@ -112,6 +116,7 @@ class Rig:
     servers: list[uvicorn.Server]
 
     def stop(self) -> None:
+        """Ask every server of the rig to exit."""
         for server in self.servers:
             server.should_exit = True
 
@@ -129,6 +134,7 @@ def start() -> Rig:
     url = {name: f"http://127.0.0.1:{port}" for name, port in ports.items()}
 
     def config(agent_id: str) -> agent.Config:
+        """The configuration of one agent of the rig."""
         return agent.Config(
             agent_id=agent_id,
             public_url=url[agent_id],

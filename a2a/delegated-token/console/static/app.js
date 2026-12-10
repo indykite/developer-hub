@@ -309,12 +309,22 @@ async function run() {
   $("#headline").textContent = "Sending the request";
   $("#reply").textContent = "";
   document.querySelectorAll("#ledger .fresh").forEach((node) => node.classList.remove("fresh"));
-  const { ok, status, body } = await getJSON("/api/run", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(switches()),
-  });
-  state.busy = false;
+  let result;
+  try {
+    result = await getJSON("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(switches()),
+    });
+  } catch {
+    banner.className = "banner bad";
+    $("#headline").textContent = "The console could not be reached. Try again.";
+    return;
+  } finally {
+    state.busy = false;
+    renderWho();
+  }
+  const { ok, status, body } = result;
   if (!ok) {
     banner.className = "banner bad";
     $("#headline").textContent = status === 401 ? "Your login expired: log in again." : `The console answered ${status}.`;
@@ -338,9 +348,12 @@ async function loadMe() {
 }
 
 async function loadHealth() {
-  const { body } = await getJSON("/api/health");
+  // An unreachable console is a console whose services cannot be vouched for: both show as down.
+  const { body } = await getJSON("/api/health").catch(() => ({ body: {} }));
   document.querySelectorAll("#health li").forEach((item) => {
-    item.className = body[item.dataset.key] ? "up" : "down";
+    const up = Boolean(body[item.dataset.key]);
+    item.className = up ? "up" : "down";
+    item.setAttribute("aria-label", `${item.textContent}: ${up ? "up" : "down"}`);
   });
 }
 
