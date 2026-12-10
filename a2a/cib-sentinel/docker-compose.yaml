@@ -91,7 +91,7 @@ services:
       retries: 5
 
   token-service:
-    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.120.2@sha256:087a1e9aa072c9a1d660b08c42eb6230c50a53618a0022a6334d7d8c76b18309}
+    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.124.3@sha256:2c7c3e8e4daf9d8dba8770b455740cede592f4bb6ca3ba4afce20680049b6be7}
     platform: linux/amd64
     # Runs as the host user that owns token-service.yaml, which only its owner can read (id -u).
     user: "${TOKEN_SERVICE_RUN_AS:-1000}"

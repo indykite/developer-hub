@@ -1,0 +1,226 @@
+---
+# delegated-token: one delegated token, carried through every hop of a workflow
+# by the indykite-delegated-token package.
+#
+#   console ──A2A SendMessage, Bearer = the person's Auth0 token──▶ iag-concierge (Agent Gateway)
+#       gateway: validate the token ─▶ Token Service exchange ─▶ whoami ─▶ AuthZEN admission
+#                ─▶ forward to agent-concierge with the delegated token in X-IK-Token
+#   agent-concierge ──X-IK-Token, sent on by the package──▶ iag-tracking ─▶ tracking-mcp   (route track)
+#   agent-concierge ──X-IK-Token──▶ iag-customs ─▶ agent-customs ──X-IK-Token──▶ iag-tracking ─▶ tracking-mcp
+#                                                                                        (route customs)
+#   agent-concierge ──no token: the target announces nothing──▶ partner-rates          (route rates)
+#   every gateway and the Token Service: one audit record per decision ──▶ console (webhook)
+#
+# Build the images with `make images`. The gateway and the Token Service are
+# the published images. The project name and the host ports differ from the
+# sibling demos, so the stacks can run at once.
+
+name: delegated-token
+
+x-fleet: &fleet
+  image: delegated-token-fleet:local
+  build:
+    context: ./fleet
+  expose:
+    - "8000"
+
+x-gateway-depends-on: &gateway-depends-on
+  console:
+    condition: service_healthy
+  token-service:
+    condition: service_healthy
+  auth0-bridge:
+    condition: service_healthy
+
+services:
+  # Web console: Auth0 login (the person's token), the request to the entry
+  # gateway, the hop lane built from the fleet's trace, audit webhook + stream.
+  console:
+    image: delegated-token-console:local
+    build:
+      context: ./console
+    # Loopback by default: /api/run and the audit endpoints have no caller
+    # authentication. Set CONSOLE_BIND=0.0.0.0 in .env to present from another device.
+    ports:
+      - "${CONSOLE_BIND:-127.0.0.1}:${CONSOLE_PORT:-3600}:3400"
+    environment:
+      # The container listens on 3400 whatever the host port (CONSOLE_PORT in .env) is.
+      CONSOLE_PORT: 3400
+      LOG_LEVEL: ${CONSOLE_LOG_LEVEL:-INFO}
+      ENTRY_GATEWAY_URL: http://iag-concierge:9951
+      TOKEN_SERVICE_URL: http://token-service:8102
+      AUDIT_WEBHOOK_API_KEY: ${AUDIT_WEBHOOK_API_KEY}
+      # The login: the tenant's "Console" application, authorization code + PKCE,
+      # asking for the people's API so the access token is what the gateways take.
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN}
+      CONSOLE_IDP_CLIENT_ID: ${CONSOLE_IDP_CLIENT_ID}
+      CONSOLE_IDP_CLIENT_SECRET: ${CONSOLE_IDP_CLIENT_SECRET}
+      AUTH0_PEOPLE_AUDIENCE: ${AUTH0_PEOPLE_AUDIENCE:-ibac-people}
+      # The callback registered on that application: where the browser reaches the console.
+      CONSOLE_PUBLIC_URL: ${CONSOLE_PUBLIC_URL:-http://localhost:${CONSOLE_PORT:-3600}}
+      # The gateways' client ids, to show a chain as gateway names: a
+      # delegated token names each gateway by <client_id>@clients.
+      CONCIERGE_IDP_CLIENT_ID: ${CONCIERGE_IDP_CLIENT_ID}
+      CUSTOMS_IDP_CLIENT_ID: ${CUSTOMS_IDP_CLIENT_ID}
+      TRACKING_IDP_CLIENT_ID: ${TRACKING_IDP_CLIENT_ID}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request, sys;
+          sys.exit(0 if urllib.request.urlopen('http://localhost:3400/api/health/console', timeout=3).status == 200 else 1)
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+
+  # IndyKite Token Service: RFC 8693 exchange + RFC 7662 introspection. Issues
+  # the delegated token each gateway forwards in X-IK-Token, and takes that
+  # token as the subject of the next hop's exchange. Official image;
+  # linux/amd64 only. See https://hub.docker.com/r/indykite/token-service/tags.
+  token-service:
+    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.124.3@sha256:2c7c3e8e4daf9d8dba8770b455740cede592f4bb6ca3ba4afce20680049b6be7}
+    platform: linux/amd64
+    # Published for curl-level inspection only, on loopback (see CONSOLE_BIND).
+    # The container listens on 8102; the host port is TOKEN_SERVICE_HOST_PORT.
+    ports:
+      - "${TOKEN_SERVICE_BIND:-127.0.0.1}:${TOKEN_SERVICE_HOST_PORT:-8502}:8102"
+    volumes:
+      # Holds the private signing key + client secret - rendered by `make keys`
+      # from token-service.template.yaml, gitignored.
+      - ./token-service/token-service.yaml:/app/.configs/token-service.yaml:ro
+    command: ["--config=/app/.configs/token-service.yaml"]
+    healthcheck:
+      test: ["CMD", "/bin/http_health_probe", "http://localhost:8102/.well-known/openid-configuration"]
+      interval: 10s
+      timeout: 2s
+      start_period: 10s
+      retries: 5
+
+  # In front of Auth0: the token endpoint the gateways get their own tokens
+  # from. It forwards the grant to Auth0 and keeps the issued token until it is
+  # about to expire, so a gateway that restarts costs no new token.
+  auth0-bridge:
+    image: delegated-token-auth0-bridge:local
+    build:
+      context: ./auth0_bridge
+    expose:
+      - "8090"
+    environment:
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN}
+      AUTH0_DEFAULT_AUDIENCE: ${AUTH0_AGENTS_AUDIENCE:-ibac-agents}
+      BRIDGE_PORT: 8090
+      LOG_LEVEL: ${IAG_LOG_LEVEL:-info}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # The fleet: two A2A agents and one MCP server, each behind its own Agent
+  # Gateway, and a partner service behind none. Every target URL below is a
+  # gateway's, never a service's own: an agent reaches the next hop only
+  # through its gateway. ALLOW_HTTP lets the package send the token over plain
+  # HTTP inside this compose network; it only goes over https otherwise.
+
+  # The entry agent. Its three routes call the tracking MCP server, the customs
+  # agent and the partner service.
+  agent-concierge:
+    !!merge <<: *fleet
+    command: ["python", "agent.py"]
+    environment:
+      AGENT_ID: concierge
+      PUBLIC_URL: http://agent-concierge:8000
+      TRACKING_MCP_URL: http://iag-tracking:9953/mcp
+      CUSTOMS_AGENT_URL: http://iag-customs:9952
+      PARTNER_URL: http://partner-rates:8000/rates
+      ALLOW_HTTP: "1"
+
+  iag-concierge:
+    extends:
+      service: iag-base
+      file: iag-base-docker.yaml
+    ports:
+      - "${IAG_BIND:-127.0.0.1}:${IAG_CONCIERGE_PORT:-9951}:9951"
+    environment:
+      K_SERVICE: iag-concierge
+      JARVIS_SERVICE_NAME: iag-concierge
+      JARVIS_SERVICE_PORT: "9951"
+      # The URL callers reach the gateway at: the interface URL of the card it
+      # serves, which a caller compares with the URL it was configured with.
+      JARVIS_SERVICE_BASE_URL: http://iag-concierge:9951
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://agent-concierge:8000
+      # The gateway's Auth0 Machine-to-Machine client; its token sub,
+      # <client_id>@clients, is the Agent node's external_id in the graph.
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: ${CONCIERGE_IDP_CLIENT_ID}
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: ${CONCIERGE_IDP_CLIENT_SECRET}
+    depends_on:
+      !!merge <<: *gateway-depends-on
+      agent-concierge:
+        condition: service_healthy
+
+  # The second agent of the customs workflow: it asks the tracking MCP server.
+  agent-customs:
+    !!merge <<: *fleet
+    command: ["python", "agent.py"]
+    environment:
+      AGENT_ID: customs
+      PUBLIC_URL: http://agent-customs:8000
+      TRACKING_MCP_URL: http://iag-tracking:9953/mcp
+      ALLOW_HTTP: "1"
+
+  iag-customs:
+    extends:
+      service: iag-base
+      file: iag-base-docker.yaml
+    ports:
+      - "${IAG_BIND:-127.0.0.1}:${IAG_CUSTOMS_PORT:-9952}:9952"
+    environment:
+      K_SERVICE: iag-customs
+      JARVIS_SERVICE_NAME: iag-customs
+      JARVIS_SERVICE_PORT: "9952"
+      JARVIS_SERVICE_BASE_URL: http://iag-customs:9952
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://agent-customs:8000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: ${CUSTOMS_IDP_CLIENT_ID}
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: ${CUSTOMS_IDP_CLIENT_SECRET}
+    depends_on:
+      !!merge <<: *gateway-depends-on
+      agent-customs:
+        condition: service_healthy
+
+  # The last hop of both workflows: an MCP server that reports the token it received.
+  tracking-mcp:
+    !!merge <<: *fleet
+    command: ["python", "tracking_mcp.py"]
+
+  iag-tracking:
+    extends:
+      service: iag-base
+      file: iag-base-docker.yaml
+    ports:
+      - "${IAG_BIND:-127.0.0.1}:${IAG_TRACKING_PORT:-9953}:9953"
+    environment:
+      K_SERVICE: iag-tracking
+      JARVIS_SERVICE_NAME: iag-tracking
+      JARVIS_SERVICE_PORT: "9953"
+      JARVIS_PROTECTED_AGENT_PROTOCOL: mcp
+      # The resource the gateway names in its OAuth protected resource
+      # metadata: the MCP endpoint, as the agents are configured with it.
+      JARVIS_SERVICE_BASE_URL: http://iag-tracking:9953/mcp
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://tracking-mcp:8000/mcp
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: ${TRACKING_IDP_CLIENT_ID}
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: ${TRACKING_IDP_CLIENT_SECRET}
+    depends_on:
+      !!merge <<: *gateway-depends-on
+      tracking-mcp:
+        condition: service_healthy
+
+  # A third party: no gateway in front of it, and it announces nothing. It
+  # reports whether a delegated token reached it.
+  partner-rates:
+    !!merge <<: *fleet
+    command: ["python", "partner.py"]

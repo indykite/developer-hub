@@ -76,8 +76,7 @@ token_introspection:
 
 # Every exchange and introspection is audited to the console, which shows the
 # records in the same stream as the Intent Agent's own audit log. The webhook
-# auth and queue keys use the compact spellings the service reads (apikey,
-# apikeyheader, buffersize); snake_case variants are ignored.
+# auth and queue keys are api_key, api_key_header and buffer_size.
 audit:
   delivery: webhook
   http:
@@ -85,7 +84,7 @@ audit:
     method: POST
     auth:
       type: api-key
-      apikey: "__AUDIT_WEBHOOK_API_KEY__"
-      apikeyheader: X-API-Key
+      api_key: "__AUDIT_WEBHOOK_API_KEY__"
+      api_key_header: X-API-Key
   async:
-    buffersize: 100
+    buffer_size: 100

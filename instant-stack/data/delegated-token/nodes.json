@@ -1,0 +1,185 @@
+{
+  "nodes": [
+    {
+      "external_id": "auth0|69c410bfb501d3a02bd01ea2",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Millicent Contextsworth",
+          "metadata": {
+            "source": "Workday",
+            "verified_time": "2026-02-26T00:57:13Z",
+            "assurance_level": 3
+          }
+        },
+        {
+          "type": "title",
+          "value": "Freight desk"
+        },
+        {
+          "type": "email",
+          "value": "millicent@contextsworth.com",
+          "metadata": {
+            "source": "Exchange",
+            "verified_time": "2026-02-20T00:57:13Z",
+            "assurance_level": 3
+          }
+        }
+      ]
+    },
+    {
+      "external_id": "auth0|69c40e7a92e98aebbeafe223",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Preston Capitalworth"
+        },
+        {
+          "type": "title",
+          "value": "Visitor"
+        },
+        {
+          "type": "email",
+          "value": "preston@capitalworth.com"
+        }
+      ]
+    },
+    {
+      "external_id": "auth0|6aee627c0299bcfe815aba43",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Percival Contextsworth",
+          "metadata": {
+            "source": "Workday",
+            "verified_time": "2026-02-26T00:57:13Z",
+            "assurance_level": 3
+          }
+        },
+        {
+          "type": "title",
+          "value": "Warehouse"
+        },
+        {
+          "type": "email",
+          "value": "percival@contextsworth.com",
+          "metadata": {
+            "source": "Exchange",
+            "verified_time": "2026-02-20T00:57:13Z",
+            "assurance_level": 3
+          }
+        }
+      ]
+    },
+    {
+      "external_id": "auth0|69c40d640ba356c7db9f8c8d",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Vivienne Boardroom",
+          "metadata": {
+            "source": "Workday",
+            "verified_time": "2026-02-26T00:57:13Z",
+            "assurance_level": 3
+          }
+        },
+        {
+          "type": "title",
+          "value": "Freight desk supervisor"
+        },
+        {
+          "type": "email",
+          "value": "vivienne@boardroom.com",
+          "metadata": {
+            "source": "Exchange",
+            "verified_time": "2026-02-20T00:57:13Z",
+            "assurance_level": 3
+          }
+        }
+      ]
+    },
+    {
+      "external_id": "wf-track",
+      "type": "Workflow",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Track a shipment"
+        },
+        {
+          "type": "description",
+          "value": "Freight Concierge, then the tracking MCP server."
+        }
+      ]
+    },
+    {
+      "external_id": "wf-customs",
+      "type": "Workflow",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Customs clearance"
+        },
+        {
+          "type": "description",
+          "value": "Freight Concierge, then the Customs Agent, then the tracking MCP server."
+        }
+      ]
+    },
+    {
+      "external_id": "${AUTH0_SUB_DT_CONCIERGE}",
+      "type": "Agent",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Freight Concierge"
+        },
+        {
+          "type": "description",
+          "value": "The entry agent of the freight desk, behind the gateway iag-concierge."
+        }
+      ]
+    },
+    {
+      "external_id": "${AUTH0_SUB_DT_CUSTOMS}",
+      "type": "Agent",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Customs Agent"
+        },
+        {
+          "type": "description",
+          "value": "The customs agent, behind the gateway iag-customs."
+        }
+      ]
+    },
+    {
+      "external_id": "${AUTH0_SUB_DT_TRACKING}",
+      "type": "Agent",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Tracking MCP server"
+        },
+        {
+          "type": "description",
+          "value": "The tracking MCP server, behind the gateway iag-tracking."
+        }
+      ]
+    }
+  ]
+}

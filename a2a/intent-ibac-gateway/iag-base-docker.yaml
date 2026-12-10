@@ -20,7 +20,7 @@
 
 services:
   iag-base:
-    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.120.2@sha256:a697daf6cae69f614a21593534b1dca48e5c89ad8f2fd1e968a921eb146692aa}
+    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.124.3@sha256:1b94f8cd9ce106991a75b1049540bc3b02c1ee17c2b30bf1cf7eb80a4e5b414f}
     environment:
       JARVIS_SERVICE_LOG_LEVEL: ${IAG_LOG_LEVEL:-info}
       JARVIS_SERVICE_ENVIRONMENT: demo

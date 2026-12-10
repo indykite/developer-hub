@@ -15,8 +15,6 @@ audit:
     url: http://console:3400/audit/webhook
     method: post
     auth:
-      # The compact spellings are the ones the gateway reads (as for the
-      # Token Service); api_key / api_key_header are silently ignored.
       type: api-key
-      apikey: "__AUDIT_WEBHOOK_API_KEY__" # skipcq: SCT-A000 - placeholder, filled by `make keys`
-      apikeyheader: X-API-Key
+      api_key: "__AUDIT_WEBHOOK_API_KEY__" # skipcq: SCT-A000 - placeholder, filled by `make keys`
+      api_key_header: X-API-Key
