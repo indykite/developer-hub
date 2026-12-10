@@ -81,4 +81,4 @@ audit:
     auth:
       type: no-auth
   async:
-    buffersize: 100
+    buffer_size: 100

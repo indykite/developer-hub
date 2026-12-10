@@ -1,0 +1,169 @@
+{
+  "relationships": [
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-track"
+      },
+      "properties": [],
+      "type": "CAN_TRIGGER"
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-customs"
+      },
+      "properties": [],
+      "type": "CAN_TRIGGER"
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-track"
+      },
+      "properties": [],
+      "type": "CAN_TRIGGER"
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-customs"
+      },
+      "properties": [],
+      "type": "CAN_TRIGGER"
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|6aee627c0299bcfe815aba43"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-track"
+      },
+      "properties": [],
+      "type": "CAN_TRIGGER"
+    },
+    {
+      "source": {
+        "type": "Workflow",
+        "external_id": "wf-track"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_DT_CONCIERGE}"
+      },
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-track"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ],
+      "type": "INVOKES"
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_DT_CONCIERGE}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_DT_TRACKING}"
+      },
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-track"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ],
+      "type": "INVOKES"
+    },
+    {
+      "source": {
+        "type": "Workflow",
+        "external_id": "wf-customs"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_DT_CONCIERGE}"
+      },
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-customs"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ],
+      "type": "INVOKES"
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_DT_CONCIERGE}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_DT_CUSTOMS}"
+      },
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-customs"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ],
+      "type": "INVOKES"
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_DT_CUSTOMS}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_DT_TRACKING}"
+      },
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-customs"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ],
+      "type": "INVOKES"
+    }
+  ]
+}

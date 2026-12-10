@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delegated token · one token, every hop</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>Delegated token</h1>
+        <p>One token, every hop · <code>indykite-delegated-token</code> for Python</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <ul class="health" id="health" aria-label="Health">
+        <li data-key="entry_gateway" title="The gateway in front of the entry agent">entry gateway</li>
+        <li data-key="token_service" title="The IndyKite Token Service">token service</li>
+      </ul>
+      <div class="who" id="who"></div>
+    </div>
+  </header>
+
+  <main class="page">
+    <aside class="controls">
+      <section class="card" id="peopleCard">
+        <h2>1 · Who asks</h2>
+        <p class="hint">Every request runs as a person logged in at Auth0. What a person may reach is in the graph, not in the token.</p>
+        <ul class="people" id="people"></ul>
+      </section>
+
+      <section class="card">
+        <h2>2 · Scene</h2>
+        <p class="hint">Each scene is one request to the Freight Concierge. Pick one, or set the switches yourself.</p>
+        <div class="scenes" id="scenes"></div>
+      </section>
+
+      <section class="card">
+        <h2>3 · Switches</h2>
+        <fieldset class="field">
+          <legend>Route</legend>
+          <label><input type="radio" name="route" value="track" checked> Track a shipment <small>agent → MCP server</small></label>
+          <label><input type="radio" name="route" value="customs"> Customs clearance <small>agent → agent → MCP server</small></label>
+          <label><input type="radio" name="route" value="rates"> Partner rate <small>agent → a service outside the gateways</small></label>
+        </fieldset>
+        <label class="field">Shipment
+          <select id="shipment">
+            <option value="KX-1042">KX-1042 · Rotterdam to Montreal</option>
+            <option value="KX-2210">KX-2210 · Hamburg to Toronto</option>
+            <option value="KX-3307">KX-3307 · Antwerp to Vancouver</option>
+          </select>
+        </label>
+        <fieldset class="field">
+          <legend>Outbound calls</legend>
+          <label class="switch"><input type="checkbox" id="pkgConcierge" checked> <span>Freight Concierge uses the package</span></label>
+          <label class="switch"><input type="checkbox" id="pkgCustoms" checked> <span>Customs Agent uses the package</span></label>
+        </fieldset>
+        <fieldset class="field">
+          <legend>What the console sends</legend>
+          <label><input type="radio" name="auth" value="delegation" checked> My access token</label>
+          <label><input type="radio" name="auth" value="tampered"> My token, signature broken</label>
+          <label><input type="radio" name="auth" value="none"> No token</label>
+        </fieldset>
+        <button class="run" id="run" type="button">Send the request</button>
+        <p class="hint" id="runHint"></p>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="banner idle" id="banner">
+        <strong id="headline">Log in, pick a scene and send a request.</strong>
+        <span id="reply"></span>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>The hops</h2>
+          <p class="hint">One row per call. The chain reads in travel order: the person first, the newest gateway last.</p>
+        </div>
+        <ol class="lane" id="lane">
+          <li class="empty">No request yet.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>The code that decides</h2>
+          <p class="hint" id="codeHint">The only difference between a call that carries the token and one that does not.</p>
+        </div>
+        <div class="code-grid">
+          <figure class="code good">
+            <figcaption>With the package</figcaption>
+            <pre id="codeWith"></pre>
+          </figure>
+          <figure class="code bad">
+            <figcaption>Without it</figcaption>
+            <pre id="codeWithout"></pre>
+          </figure>
+        </div>
+        <p class="hint">Receiving the token is one line too: <code>install(server)</code> in an MCP server, <code>DelegatedTokenASGIMiddleware</code> in an A2A agent. See <code>fleet/</code>.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Audit records</h2>
+          <p class="hint">Written by the gateways and the Token Service, delivered to this console as they happen.</p>
+        </div>
+        <ul class="ledger" id="ledger">
+          <li class="empty">No record yet.</li>
+        </ul>
+      </section>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

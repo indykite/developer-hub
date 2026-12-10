@@ -1,0 +1,28 @@
+{
+  "people": [
+    {
+      "name": "Millicent Contextsworth",
+      "email": "millicent@contextsworth.com",
+      "role": "Freight desk",
+      "may": "tracking and customs"
+    },
+    {
+      "name": "Vivienne Boardroom",
+      "email": "vivienne@boardroom.com",
+      "role": "Freight desk supervisor",
+      "may": "tracking and customs"
+    },
+    {
+      "name": "Percival Contextsworth",
+      "email": "percival@contextsworth.com",
+      "role": "Warehouse",
+      "may": "tracking only"
+    },
+    {
+      "name": "Preston Capitalworth",
+      "email": "preston@capitalworth.com",
+      "role": "Visitor",
+      "may": "nothing"
+    }
+  ]
+}

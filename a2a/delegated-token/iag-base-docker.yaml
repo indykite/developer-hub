@@ -1,0 +1,92 @@
+---
+# Settings every Agent Gateway of the fleet shares. Each gateway in
+# docker-compose.yaml extends this service and adds its own name, port, the
+# agent or MCP server it protects and the Auth0 Machine-to-Machine client it
+# is known by.
+#
+# The image is a release published on Docker Hub, pinned by digest
+# (https://hub.docker.com/r/indykite/agent-gateway/tags), pulled when missing;
+# another tag can be named in .env as AGENT_GATEWAY_IMAGE.
+# What this demo relies on: Token Service mode (the delegated token in
+# X-IK-Token, nothing in Authorization: an agent never holds the person's
+# token); the delegated token extension, which every gateway announces, on
+# the agent card it serves and in the OAuth protected resource metadata of an
+# MCP server; and admission as one AuthZEN evaluation over the delegation
+# chain ($ik_token.act_chain, policy person-can-reach-agent in the
+# delegated-token dataset). No browser calls a gateway directly (the console
+# does, server side), so cors.allowed_origins stays empty.
+
+services:
+  iag-base:
+    image: ${AGENT_GATEWAY_IMAGE:-indykite/agent-gateway:2.124.3@sha256:1b94f8cd9ce106991a75b1049540bc3b02c1ee17c2b30bf1cf7eb80a4e5b414f}
+    environment:
+      JARVIS_SERVICE_LOG_LEVEL: ${IAG_LOG_LEVEL:-info}
+      JARVIS_SERVICE_ENVIRONMENT: demo
+      JARVIS_SERVICE_TRACING_DETECTOR: local
+      # The person's access token is validated by the gateway itself (offline):
+      # signature against the keys Auth0 publishes (fetched from the issuer's
+      # discovery document and kept), `iss` equal to
+      # JARVIS_IDENTITY_PROVIDER_ISSUER below, and the expiry.
+      # IAG_TOKEN_VALIDATION=introspection asks the bridge about every token
+      # instead. A delegated token, the only credential of a later hop, is
+      # introspected at the Token Service that signed it.
+      JARVIS_IDENTITY_PROVIDER_VALIDATION_TYPE: ${IAG_TOKEN_VALIDATION:-offline}
+      # Identity provider endpoints = the auth0-bridge service. The gateway
+      # gets its own token from the bridge's token endpoint, which forwards
+      # the grant to Auth0 as sent and keeps the issued token, so a gateway
+      # that restarts does not make Auth0 issue a new one. Each gateway
+      # authenticates with its own Machine-to-Machine application.
+      JARVIS_IDENTITY_PROVIDER_BASE_URL: http://auth0-bridge:8090
+      JARVIS_IDENTITY_PROVIDER_INTROSPECT_ENDPOINT: oauth/introspect
+      JARVIS_IDENTITY_PROVIDER_CLIENT_CREDENTIAL_ENDPOINT: oauth/token
+      JARVIS_IDENTITY_PROVIDER_EXCHANGE_ENDPOINT: oauth/token
+      # Auth0 refuses a client-credentials grant without an audience: the
+      # gateway names the agents' API for its own token, which the Token
+      # Service matches actor tokens on.
+      JARVIS_IDENTITY_PROVIDER_CLIENT_CREDENTIAL_AUDIENCE: ${AUTH0_AGENTS_AUDIENCE:-ibac-agents}
+      JARVIS_IDENTITY_PROVIDER_OPENID_CONFIGURATION_URL: https://${AUTH0_DOMAIN}/.well-known/openid-configuration
+      JARVIS_IDENTITY_PROVIDER_ISSUER: https://${AUTH0_DOMAIN}/
+      # Token Service mode: the delegated token is minted at the self-hosted
+      # IndyKite Token Service. At the first hop the subject is the person's
+      # token; at a later hop it is the delegated token the call carried. The
+      # actor is always the gateway's own client token, so the chain grows by
+      # one gateway per hop. The client pair must match idp.client_auth in
+      # token-service.yaml.
+      JARVIS_TOKEN_SERVICE_BASE_URL: http://token-service:8102
+      JARVIS_TOKEN_SERVICE_EXCHANGE_ENDPOINT: oauth2/token
+      JARVIS_TOKEN_SERVICE_INTROSPECT_ENDPOINT: oauth2/introspect
+      JARVIS_TOKEN_SERVICE_CLIENT_AUTH_TYPE: client_secret_basic
+      JARVIS_TOKEN_SERVICE_CLIENT_AUTH_CLIENT_ID: delegated-token
+      JARVIS_TOKEN_SERVICE_CLIENT_AUTH_CLIENT_SECRET: ${TOKEN_SERVICE_CLIENT_SECRET}
+      # Every delegated token is minted for the agents' audience; the platform
+      # reads it in X-IK-Token through the token-service-delegated-token
+      # introspect.
+      JARVIS_TOKEN_SERVICE_AUDIENCE: delegated-token-agents
+      # What the agent gets in Authorization next to the delegated token: none
+      # here, so the delegated token is the only credential an agent holds,
+      # and the only thing it can hand on.
+      JARVIS_AUTHORIZATION_HEADER_FORWARD: ${IAG_AUTHORIZATION_FORWARD:-none}
+      # A workflow starts with a person's Auth0 access token issued for the
+      # people's API; whoami resolves it to its Person node.
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES: ${AUTH0_PEOPLE_AUDIENCE:-ibac-people}
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_TYPE: credentials
+      # ContX IQ resolves the caller of every request (whoami); AuthZEN decides
+      # admission with one evaluation: subject = whoami, action CAN_TRIGGER,
+      # resource = this gateway's own Agent node, the chain in $ik_token.
+      JARVIS_CONTX_IQ_BASE_URL: ${INDYKITE_BASE_URL}/contx-iq/v1
+      JARVIS_CONTX_IQ_APP_AGENT_CREDENTIALS_TOKEN: ${APP_AGENT_CREDENTIALS_TOKEN}
+      JARVIS_AUTHZEN_BASE_URL: ${INDYKITE_BASE_URL}/access/v1
+      JARVIS_AUTHZEN_ACTION: CAN_TRIGGER
+      # The capability checks stay off: the demo is about the token, and the
+      # dataset holds no Skill or Tool nodes to filter the lists with.
+      JARVIS_AUTHZEN_CAPABILITIES_ENABLED: "false"
+      JARVIS_AUTHZEN_CACHE_TTL: ${IAG_AUTHZEN_CACHE_TTL:-30s}
+      JARVIS_AUTHZEN_CACHE_UPDATE_AFTER: ${IAG_AUTHZEN_CACHE_TTL:-30s}
+    volumes:
+      # Audit: every decision of the gateway lands on the console's webhook,
+      # next to the Token Service's records. The file is rendered by
+      # `make keys` from audit-config.template.yaml with the webhook key
+      # inside (gitignored), because the gateway reads the key from its config
+      # file only.
+      - ./audit-config.yaml:/app/.configs/audit-config.yaml:ro
+    command: ["--config=/app/.configs/audit-config.yaml"]

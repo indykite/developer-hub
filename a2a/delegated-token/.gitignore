@@ -1,0 +1,20 @@
+# Environment and generated secrets
+.env
+.env.*
+!.example.env
+token-service/token-service.yaml
+audit-config.yaml
+# Audit files written by the file-delivery variant
+audit/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

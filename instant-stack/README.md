@@ -107,6 +107,10 @@ data/
                         # graph through IS_CUSTOMER), plus the fleet's agents, workflows,
                         # skills (CAN_USE), admission and skill policies and the two token
                         # introspects its six gateways need (DATASET=intent-ibac)
+  delegated-token/      # a2a/delegated-token: four people, the three gateways' Agent nodes,
+                        # two workflows (track: concierge, tracking; customs: concierge,
+                        # customs, tracking), the admission policy and the two token
+                        # introspects (DATASET=delegated-token)
   cib/                  # a2a/cib-sentinel: a corporate and investment banking graph whose
                         # only identities are agents; the subject of every policy is the
                         # autonomous control-room Agent (an Auth0 M2M subject), with the

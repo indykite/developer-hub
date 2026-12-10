@@ -1,0 +1,16 @@
+---
+# Audit delivery of every Agent Gateway: one record per decision to the
+# console's webhook, with the same API key the Token Service uses.
+#
+# TEMPLATE: `make keys` renders it into audit-config.yaml (gitignored) by
+# filling the placeholder with the generated AUDIT_WEBHOOK_API_KEY; the gateway
+# reads the key from this file only, not from the environment.
+audit:
+  delivery: webhook
+  http:
+    url: http://console:3400/audit/webhook
+    method: post
+    auth:
+      type: api-key
+      api_key: "__AUDIT_WEBHOOK_API_KEY__" # skipcq: SCT-A000 - placeholder, filled by `make keys`
+      api_key_header: X-API-Key
