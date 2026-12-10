@@ -23,7 +23,7 @@ import httpx2
 import jwt
 from a2a.client import A2ACardResolver, ClientConfig, ClientFactory
 from a2a.helpers import get_data_parts, new_data_part, new_text_part
-from a2a.types.a2a_pb2 import ROLE_USER, Message, SendMessageRequest, TaskState
+from a2a.types.a2a_pb2 import ROLE_USER, Message, SendMessageConfiguration, SendMessageRequest, TaskState
 from indykite_delegated_token import DELEGATED_TOKEN_HEADER, get_delegated_token
 from indykite_delegated_token.client.a2a import DelegatedTokenInterceptor
 from indykite_delegated_token.client.httpx2 import http_client
@@ -189,7 +189,13 @@ async def ask_agent(
                 message_id=str(uuid.uuid4()),
                 parts=[new_text_part(text), new_data_part(request)],
             )
-            async for response in client.send_message(SendMessageRequest(message=message)):
+            # Without a configuration the gateway asks the agent to return at once, and the reply is a submitted
+            # task: the answer and its trace would be missing.
+            outgoing = SendMessageRequest(
+                message=message,
+                configuration=SendMessageConfiguration(return_immediately=False),
+            )
+            async for response in client.send_message(outgoing):
                 if not response.HasField("task"):
                     continue
                 if response.task.status.state != TaskState.TASK_STATE_COMPLETED:
