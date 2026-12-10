@@ -215,3 +215,4 @@ select { font: inherit; padding: 0.35rem 0.4rem; border: 1px solid var(--line); 
   .top { flex-direction: column; align-items: flex-start; }
   .ledger li.rec { grid-template-columns: 1fr; }
 }
+.scenes button:disabled { opacity: 0.55; cursor: progress; }
