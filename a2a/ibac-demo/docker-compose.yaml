@@ -164,7 +164,7 @@ services:
     # another image as TOKEN_SERVICE_IMAGE. Keep it in step with the gateways'
     # AGENT_GATEWAY_IMAGE: a gateway with IBAC on passes the intent on and
     # needs a Token Service that writes it into the token.
-    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.124.3@sha256:2c7c3e8e4daf9d8dba8770b455740cede592f4bb6ca3ba4afce20680049b6be7}
+    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.124.4@sha256:1a8d74bb6782b74d442ed2dfb92b5e0d0fbe7f43749f4208d1768de6cf877c2a}
     # The image is linux/amd64 only - request it explicitly so arm64 hosts
     # (Apple Silicon) pull it under emulation instead of failing with
     # "no matching manifest".

@@ -42,7 +42,7 @@ intentAgent:
 tokenService:
   image:
     repository: docker.io/indykite/token-service
-    tag: "2.124.3@sha256:2c7c3e8e4daf9d8dba8770b455740cede592f4bb6ca3ba4afce20680049b6be7"
+    tag: "2.124.4@sha256:1a8d74bb6782b74d442ed2dfb92b5e0d0fbe7f43749f4208d1768de6cf877c2a"
     pullPolicy: IfNotPresent
   port: 8102
   # Must equal idp.client_auth.client_id inside token-service.yaml.

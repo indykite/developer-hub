@@ -55,7 +55,7 @@ services:
   # the delegation token the console presents to the Intent Agent, and is the
   # agent's INTROSPECT_URL. Official image; linux/amd64 only.
   token-service:
-    image: indykite/token-service:2.124.3@sha256:2c7c3e8e4daf9d8dba8770b455740cede592f4bb6ca3ba4afce20680049b6be7
+    image: indykite/token-service:2.124.4@sha256:1a8d74bb6782b74d442ed2dfb92b5e0d0fbe7f43749f4208d1768de6cf877c2a
     platform: linux/amd64
     # Published for curl-level inspection only, on loopback (see CONSOLE_BIND).
     ports:

@@ -68,7 +68,7 @@ services:
   # the delegated token each gateway forwards to its agent in X-IK-Token, with
   # the intent in it when the gateway sends one. Official image; linux/amd64 only.
   token-service:
-    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.124.3@sha256:2c7c3e8e4daf9d8dba8770b455740cede592f4bb6ca3ba4afce20680049b6be7}
+    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.124.4@sha256:1a8d74bb6782b74d442ed2dfb92b5e0d0fbe7f43749f4208d1768de6cf877c2a}
     platform: linux/amd64
     # Published for curl-level inspection only, on loopback (see CONSOLE_BIND).
     # The container listens on 8102; the host port is TOKEN_SERVICE_HOST_PORT.

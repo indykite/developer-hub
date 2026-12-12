@@ -1,6 +1,6 @@
 # One image for the whole fleet: the two A2A agents, the tracking MCP server and the partner service.
 # The command of each compose service names the module it runs.
-FROM python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 
 WORKDIR /app
 
