@@ -132,8 +132,8 @@ The demo uses the tenant and the APIs of `a2a/ibac-demo` and
   `ibac-agents`. Applications the tenant already has for another demo can be
   used.
 - The "Console" Regular Web Application, with
-  `http://localhost:3600/auth/callback` among its allowed callback URLs and
-  `http://localhost:3600/` among its allowed logout URLs.
+  `http://localhost:3300/auth/callback` among its allowed callback URLs and
+  `http://localhost:3300/` among its allowed logout URLs.
 
 ### 2. Environment and keys
 
@@ -171,19 +171,21 @@ app agent credential into this folder's `.env` (`INDYKITE_BASE_URL`,
 make up
 ```
 
-Open <http://localhost:3600>, log in as Millicent, and click scene 1.
+Open <http://localhost:3300>, log in as Millicent, and click scene 1.
 
 ## Ports
 
 | Service | Host port |
 | --- | --- |
-| console | 3600 |
+| console | 3300 |
 | `iag-concierge`, `iag-customs`, `iag-tracking` | 9951, 9952, 9953 (loopback, for inspection) |
 | `token-service` | 8502 (loopback, for inspection) |
 
 The agents, the MCP server, the partner service and the bridge are reachable
-only inside the compose network. The ports differ from the sibling demos, so
-the stacks can run at once.
+only inside the compose network. The console shares port 3300 with the
+consoles of `ibac-demo`, `cib-sentinel` and `intent-ibac-gateway`, so the
+login callback registered in Auth0 for those works here too; run one of them
+at a time, or set `CONSOLE_PORT` in `.env`.
 
 ## Images
 
