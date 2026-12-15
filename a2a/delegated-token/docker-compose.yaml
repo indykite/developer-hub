@@ -12,8 +12,8 @@
 #   every gateway and the Token Service: one audit record per decision ──▶ console (webhook)
 #
 # Build the images with `make images`. The gateway and the Token Service are
-# the published images. The project name and the host ports differ from the
-# sibling demos, so the stacks can run at once.
+# the published images. The console's host port, 3300, is the one of the
+# sibling demos' consoles: run one of them at a time, or set CONSOLE_PORT.
 
 name: delegated-token
 
@@ -42,7 +42,7 @@ services:
     # Loopback by default: /api/run and the audit endpoints have no caller
     # authentication. Set CONSOLE_BIND=0.0.0.0 in .env to present from another device.
     ports:
-      - "${CONSOLE_BIND:-127.0.0.1}:${CONSOLE_PORT:-3600}:3400"
+      - "${CONSOLE_BIND:-127.0.0.1}:${CONSOLE_PORT:-3300}:3400"
     environment:
       # The container listens on 3400 whatever the host port (CONSOLE_PORT in .env) is.
       CONSOLE_PORT: 3400
@@ -57,7 +57,7 @@ services:
       CONSOLE_IDP_CLIENT_SECRET: ${CONSOLE_IDP_CLIENT_SECRET}
       AUTH0_PEOPLE_AUDIENCE: ${AUTH0_PEOPLE_AUDIENCE:-ibac-people}
       # The callback registered on that application: where the browser reaches the console.
-      CONSOLE_PUBLIC_URL: ${CONSOLE_PUBLIC_URL:-http://localhost:${CONSOLE_PORT:-3600}}
+      CONSOLE_PUBLIC_URL: ${CONSOLE_PUBLIC_URL:-http://localhost:${CONSOLE_PORT:-3300}}
       # The gateways' client ids, to show a chain as gateway names: a
       # delegated token names each gateway by <client_id>@clients.
       CONCIERGE_IDP_CLIENT_ID: ${CONCIERGE_IDP_CLIENT_ID}
@@ -81,7 +81,7 @@ services:
   # token as the subject of the next hop's exchange. Official image;
   # linux/amd64 only. See https://hub.docker.com/r/indykite/token-service/tags.
   token-service:
-    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.124.3@sha256:2c7c3e8e4daf9d8dba8770b455740cede592f4bb6ca3ba4afce20680049b6be7}
+    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.125.0@sha256:a2de723e588898c7f1d8e2287b005478ba86131dd5bd30260c23e26b4393ea3b}
     platform: linux/amd64
     # Published for curl-level inspection only, on loopback (see CONSOLE_BIND).
     # The container listens on 8102; the host port is TOKEN_SERVICE_HOST_PORT.
