@@ -14,18 +14,62 @@ This demo makes that visible. A person logs in, asks a freight desk one
 question, and the console shows the token at every hop: who it is for, which
 gateways it went through, and where it stopped.
 
+## The idea in one picture
+
+A delegated token says two things: who the workflow runs for (`sub`, the
+person) and which gateways the request went through (the `act` chain). Every
+gateway on the way issues a new one, with itself added to the chain. The
+agents never see the person's own token.
+
 ```text
 person ──Auth0 login──▶ access token (aud ibac-people)
 console ──A2A · Bearer = the person's token──▶ iag-concierge ──▶ Freight Concierge
                                                 │ X-IK-Token  chain: [concierge]
    route track     Freight Concierge ──▶ iag-tracking ──▶ Tracking MCP server
-                                                │ X-IK-Token  chain: [tracking, concierge]
+                                                │ X-IK-Token  chain: [concierge, tracking]
    route customs   Freight Concierge ──▶ iag-customs ──▶ Customs Agent
-                                                │ X-IK-Token  chain: [customs, concierge]
+                                                │ X-IK-Token  chain: [concierge, customs]
                    Customs Agent ──▶ iag-tracking ──▶ Tracking MCP server
-                                                │ X-IK-Token  chain: [tracking, customs, concierge]
+                                                │ X-IK-Token  chain: [concierge, customs, tracking]
    route rates     Freight Concierge ──▶ Partner rates service   (no gateway, no token)
 ```
+
+The chains are written in travel order, as the page shows them. Inside the
+token the newest gateway comes first.
+
+## What runs
+
+Ten containers, started together by `make up`.
+
+| Container | What it is |
+| --- | --- |
+| `console` | The web page and its backend. It logs the person in at Auth0 and sends each request to `iag-concierge`. |
+| `agent-concierge` | The Freight Concierge, the entry agent. It hands a request to the tracking server, the Customs Agent or the partner service. |
+| `agent-customs` | The Customs Agent. It asks the tracking server. |
+| `tracking-mcp` | The tracking MCP server: shipment and customs status. The last hop of both workflows. |
+| `partner-rates` | A partner's rates service with no gateway in front of it. It stands for any third party. |
+| `iag-concierge`, `iag-customs`, `iag-tracking` | One IndyKite Agent Gateway in front of each agent and of the MCP server. |
+| `token-service` | The IndyKite Token Service. It issues the delegated tokens the gateways ask for. |
+| `auth0-bridge` | Keeps the gateways' own Auth0 tokens, so a restart costs no new token. |
+
+The agents have no model. A request names its route, so every run of a scene
+takes the same path and gives the same result.
+
+At each hop the gateway does four things, and sends audit records of what
+it decided to the console:
+
+1. **Validates the token** the call carries: the person's Auth0 token at the
+   first hop, the delegated token at every later hop.
+2. **Exchanges it** at the Token Service for a new delegated token, with
+   itself added to the chain.
+3. **Asks the platform who the caller is** (whoami): the person's node in the
+   graph.
+4. **Asks the platform for admission**: may this person reach this gateway
+   over this chain? Then it forwards the call with the new token in
+   `X-IK-Token`.
+
+The package's part is between two gateways: the agent that received the token
+from one has to send it to the next.
 
 ## What it shows
 
@@ -49,6 +93,41 @@ to the result.
 Scene 7 shows that carrying the token is not the same as being allowed. Each
 gateway asks the platform whether this person may reach it over this chain of
 gateways, and the answer comes from the graph.
+
+## The page
+
+The left column is what you set, the right column is what happened.
+
+| Part | What it is for |
+| --- | --- |
+| Who asks | The people of the freight desk, with what each may use. Log in as one of them; every request runs as that person. |
+| Scene | The eight scenes above. A click sets the switches and sends the request. Scene 7 asks you to log in as Percival first, then runs by itself. |
+| Switches | Build your own request: the route, the shipment, which agent makes its call without the package, and what the console sends (your token, a token with a broken signature, or nothing). |
+| Result banner | One sentence: how far the token went and where it stopped, with the agent's answer. |
+| The scene | The use case in words, and two drawings (see below). |
+| The hops | One row per call: who called whom, through which gateway, with or without the package, and the token that arrived, as its chain and claims. |
+| The code that decides | The call for the selected route, with the package and without it. |
+| Audit records | What the gateways and the Token Service wrote, as it arrives. |
+
+The two drawings of "The scene":
+
+- **The path of the request.** Person, gateways and services from left to
+  right. Grey before a request is sent; afterwards each part shows what
+  happened there: admitted or the HTTP status at a gateway, the length of the
+  chain at a service, a dashed line for a call made without the package.
+- **What the graph allows.** The logged-in person, the workflows they can
+  trigger, and the gateways each workflow invokes. Below it, the question
+  each gateway on the route asks the platform, and the answer.
+
+The people and the second drawing are read from the knowledge graph, with
+three knowledge queries the console runs as the application. Give Percival a
+`CAN_TRIGGER` edge to `wf-customs` in the graph and the page shows it within
+seconds; scene 7 then succeeds once the gateways' own cache has expired
+(`IAG_AUTHZEN_CACHE_TTL`). When the graph cannot be read, the page shows the
+file shipped with the console and says why.
+
+The page never shows a token itself: a service reports the claims and a
+fingerprint.
 
 ## How the package is used
 
@@ -98,12 +177,12 @@ only has the first form.
 
 | Folder | What it is |
 | --- | --- |
-| `fleet/` | One image, four containers: the Freight Concierge and the Customs Agent (`agent.py`), the tracking MCP server (`tracking_mcp.py`) and the partner service (`partner.py`). No model: a request names its route, so every run takes the same path. Tests in `fleet/tests`. |
-| `console/` | The web console (FastAPI and a static page): Auth0 login, the request to the entry gateway, the hop lane (`app/lane.py`), the audit webhook and stream. Tests in `console/tests`. |
+| `fleet/` | One image, four containers: the Freight Concierge and the Customs Agent (`agent.py`), the tracking MCP server (`tracking_mcp.py`) and the partner service (`partner.py`). No model: a request names its route. Tests in `fleet/tests`, their rig in `fleet/testing`. |
+| `console/` | The web console (FastAPI and a static page): Auth0 login, the request to the entry gateway, the hop lane (`app/lane.py`), the people and workflows read from the graph (`app/graph.py`), the audit webhook and stream. Tests in `console/tests`. |
 | `auth0_bridge/` | The token endpoint the gateways get their own tokens from. It keeps each token until it is about to expire. Copied from `a2a/ibac-demo`. |
 | `token-service/` | The template of the Token Service configuration. |
 | `iag-base-docker.yaml` | The settings the three gateways share. |
-| `../../instant-stack/data/delegated-token/` | The dataset: four people, three Agent nodes, two workflows, one policy, two token introspects. |
+| `../../instant-stack/data/delegated-token/` | The dataset: four people, three Agent nodes, two workflows, one admission policy, two token introspects, three knowledge queries for the console. |
 
 ## The dataset
 
@@ -114,13 +193,17 @@ only has the first form.
 | `Workflow` | `wf-track`: concierge, then tracking. `wf-customs`: concierge, then customs, then tracking. |
 | Policy | `person-can-reach-agent`: a person may reach a gateway when a workflow they can trigger has an `INVOKES` path equal to the chain in the token. |
 | Token introspects | `auth0-people` for the person's token at the first hop, `token-service-delegated-token` for the delegated token at every later hop. |
+| Knowledge queries | `get-people`, `get-trigger-edges` and `get-workflow-paths`, each with a read policy whose subject is the application. The console draws the people and the workflows from them. |
 
 The chain grows by one gateway per hop, so each gateway of a workflow admits
 the same person for a longer path. Percival has no `CAN_TRIGGER` edge to
-`wf-customs`: the chain `[customs, concierge]` matches no workflow of his,
+`wf-customs`: the chain `[concierge, customs]` matches no workflow of his,
 and `iag-customs` refuses.
 
 ## Setup
+
+You need Docker with Compose, an Auth0 tenant, an IndyKite organization and
+the `instant-stack` app of this repository to provision the project with.
 
 ### 1. Auth0
 
@@ -143,6 +226,10 @@ make images
 make keys
 ```
 
+The order matters: `make keys` runs in the console image and reads
+`AUTH0_DOMAIN` from `.env`. Run it once only. A second run would make new
+keys, which no longer match the public key provisioned in step 3.
+
 `make keys` writes `token-service/token-service.yaml` and `audit-config.yaml`,
 and prints three lines. Two go into this folder's `.env`
 (`TOKEN_SERVICE_CLIENT_SECRET`, `AUDIT_WEBHOOK_API_KEY`). The third,
@@ -161,9 +248,19 @@ AUTH0_SUB_DT_TRACKING=<client id of the tracking gateway>@clients
 TOKEN_SERVICE_PUBLIC_JWK=<the line printed by make keys>
 ```
 
-Provision the project with instant-stack, then copy its region URL and its
-app agent credential into this folder's `.env` (`INDYKITE_BASE_URL`,
-`APP_AGENT_CREDENTIALS_TOKEN`).
+Provision the project with instant-stack, then copy from its output into this
+folder's `.env`:
+
+| This folder's `.env` | instant-stack |
+| --- | --- |
+| `INDYKITE_BASE_URL` | the region URL (`URL_ENDPOINTS`) |
+| `APP_AGENT_CREDENTIALS_TOKEN` | `APP_TOKEN` |
+| `PEOPLE_QUERY_ID` | `CIQ_QUERY_ID_1` |
+| `TRIGGER_EDGES_QUERY_ID` | `CIQ_QUERY_ID_2` |
+| `WORKFLOW_PATHS_QUERY_ID` | `CIQ_QUERY_ID_3` |
+
+The three query ids are optional: without them the console shows the people
+and the workflows from `console/data/people.json`, a copy of the dataset.
 
 ### 4. Run
 
@@ -172,6 +269,18 @@ make up
 ```
 
 Open <http://localhost:3300>, log in as Millicent, and click scene 1.
+
+### After a change
+
+```bash
+make images
+docker compose up -d --force-recreate
+```
+
+For a change in the console only, `docker compose build console` and
+`docker compose up -d --no-deps console` are enough. Recreating
+`auth0-bridge` makes it forget the gateways' tokens; each gateway then asks
+Auth0 for a new one.
 
 ## Ports
 
@@ -210,17 +319,17 @@ make lint
 
 The fleet's tests start both agents, the MCP server, the partner service and
 three stand-in gateways on loopback ports, and check the chain at every hop
-for each scene. The stand-in does what the package depends on: it announces
-the extension, refuses a call without a token, and forwards with a token one
-gateway longer. No platform and no Docker are needed for them.
+for every scene but scene 7. The stand-in does what the package depends on:
+it announces the extension, refuses a call without a token, and forwards with
+a token one gateway longer. It has no policy, so the 403 of scene 7 needs the
+real gateways and the platform. No platform and no Docker are needed for the
+tests.
 
 ## Security notes
 
 - A service of the fleet trusts any `X-IK-Token` it receives. That is safe
   only because nothing but its gateway can reach it: the agents and the MCP
   server publish no host port.
-- The page never shows a token. A service reports the claims and a
-  fingerprint.
 - `ALLOW_HTTP=1` lets the package send the token over plain HTTP inside the
   compose network. Outside a private network the token only goes over https.
 - Scene 6 sends a real delegated token to the partner container. It stays
@@ -236,3 +345,4 @@ gateway longer. No platform and no Docker are needed for them.
 | The second hop is 401 with the package on | The gateway does not announce the extension to the agent. `JARVIS_SERVICE_BASE_URL` of the target gateway must be the URL the calling agent is configured with. |
 | The chain shows `<client_id>@clients` in place of a gateway name | `CONCIERGE_IDP_CLIENT_ID`, `CUSTOMS_IDP_CLIENT_ID` or `TRACKING_IDP_CLIENT_ID` is missing from `.env`. |
 | A policy change does not show at once | A gateway keeps an admission decision for `IAG_AUTHZEN_CACHE_TTL`. |
+| The page says "Not read from the graph" | The reason follows in brackets: the three query ids are missing from `.env`, the app agent credential is refused, or the project has no Person node yet. |

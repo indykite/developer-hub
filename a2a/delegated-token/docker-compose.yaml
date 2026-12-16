@@ -50,6 +50,15 @@ services:
       ENTRY_GATEWAY_URL: http://iag-concierge:9951
       TOKEN_SERVICE_URL: http://token-service:8102
       AUDIT_WEBHOOK_API_KEY: ${AUDIT_WEBHOOK_API_KEY}
+      # The people and the workflows the page draws are read from the graph,
+      # with three knowledge queries of the dataset and the app agent
+      # credential (no person's token). Without the ids the console shows the
+      # file it ships, and says so on the page.
+      INDYKITE_BASE_URL: ${INDYKITE_BASE_URL}
+      APP_AGENT_CREDENTIALS_TOKEN: ${APP_AGENT_CREDENTIALS_TOKEN}
+      PEOPLE_QUERY_ID: ${PEOPLE_QUERY_ID:-}
+      TRIGGER_EDGES_QUERY_ID: ${TRIGGER_EDGES_QUERY_ID:-}
+      WORKFLOW_PATHS_QUERY_ID: ${WORKFLOW_PATHS_QUERY_ID:-}
       # The login: the tenant's "Console" application, authorization code + PKCE,
       # asking for the people's API so the access token is what the gateways take.
       AUTH0_DOMAIN: ${AUTH0_DOMAIN}

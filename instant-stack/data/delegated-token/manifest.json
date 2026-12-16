@@ -1,14 +1,150 @@
 {
   "dataset": "delegated-token",
   "display_name": "Delegated token demo",
-  "description": "Config-as-data for the a2a/delegated-token app: four people, the three Agent nodes of its gateways, the two workflows that say which chain of gateways a person may reach, the admission policy and the two token introspects the gateways check against.",
-  "ciq_queries": [],
-  "ciq_policies": [],
+  "description": "Config-as-data for the a2a/delegated-token app: four people, the three Agent nodes of its gateways, the two workflows that say which chain of gateways a person may reach, the admission policy and the two token introspects the gateways check against, and three knowledge queries the console reads the people and the workflows with.",
+  "ciq_queries": [
+    {
+      "slot": "1",
+      "name": "get-people",
+      "display_name": "Get People",
+      "description": "The people of the freight desk, for the console's list of who can ask. Example: { \"id\": \"get-people\", \"input_params\": { } }",
+      "query": {
+        "nodes": [
+          "p.external_id",
+          "p.property.name",
+          "p.property.email",
+          "p.property.title"
+        ],
+        "relationships": [],
+        "aggregate_values": []
+      }
+    },
+    {
+      "slot": "2",
+      "name": "get-trigger-edges",
+      "display_name": "Get Trigger Edges",
+      "description": "Who can trigger which workflow: one row per CAN_TRIGGER edge. Example: { \"id\": \"get-trigger-edges\", \"input_params\": { } }",
+      "query": {
+        "nodes": [
+          "p.external_id",
+          "wf.external_id",
+          "wf.property.name"
+        ],
+        "relationships": [],
+        "aggregate_values": []
+      }
+    },
+    {
+      "slot": "3",
+      "name": "get-workflow-paths",
+      "display_name": "Get Workflow Paths",
+      "description": "The gateways each workflow invokes, in order: one row per workflow and path length, the longest being the whole path. Example: { \"id\": \"get-workflow-paths\", \"input_params\": { } }",
+      "query": {
+        "nodes": [],
+        "relationships": [],
+        "aggregate_values": [
+          "workflow",
+          "agent_list"
+        ]
+      }
+    }
+  ],
+  "ciq_policies": [
+    {
+      "slot": "1",
+      "name": "get-people",
+      "display_name": "Get People",
+      "description": "Read the people of the freight desk for the demo console: who can log in and ask.",
+      "policy": {
+        "meta": {
+          "policy_version": "1.0-ciq"
+        },
+        "subject": {
+          "type": "_Application"
+        },
+        "condition": {
+          "cypher": "MATCH (subject:_Application) MATCH (p:Person)",
+          "filter": []
+        },
+        "allowed_reads": {
+          "nodes": [
+            "p.*"
+          ],
+          "relationships": [],
+          "aggregate_values": []
+        }
+      },
+      "tags": [
+        "console",
+        "people"
+      ]
+    },
+    {
+      "slot": "2",
+      "name": "get-trigger-edges",
+      "display_name": "Get Trigger Edges",
+      "description": "Read every Person-CAN_TRIGGER-Workflow edge for the demo console: who can start which workflow.",
+      "policy": {
+        "meta": {
+          "policy_version": "1.0-ciq"
+        },
+        "subject": {
+          "type": "_Application"
+        },
+        "condition": {
+          "cypher": "MATCH (subject:_Application) MATCH (p:Person)-[t:CAN_TRIGGER]->(wf:Workflow)",
+          "filter": []
+        },
+        "allowed_reads": {
+          "nodes": [
+            "p.*",
+            "wf.*"
+          ],
+          "relationships": [],
+          "aggregate_values": []
+        }
+      },
+      "tags": [
+        "console",
+        "authorization"
+      ]
+    },
+    {
+      "slot": "3",
+      "name": "get-workflow-paths",
+      "display_name": "Get Workflow Paths",
+      "description": "Read the path of gateways each workflow invokes, for the demo console: every INVOKES path from a Workflow, as the list of the Agent nodes on it.",
+      "policy": {
+        "meta": {
+          "policy_version": "1.0-ciq"
+        },
+        "subject": {
+          "type": "_Application"
+        },
+        "condition": {
+          "cypher": "MATCH (subject:_Application) MATCH (wf:Workflow)-[rels:INVOKES*]->(a:Agent) WHERE ALL(r IN rels WHERE r.workflow_name = wf.external_id AND endNode(r):Agent) WITH subject, wf.external_id AS workflow, [r IN rels | endNode(r).external_id] AS agent_list",
+          "filter": []
+        },
+        "allowed_reads": {
+          "nodes": [],
+          "relationships": [],
+          "aggregate_values": [
+            "workflow",
+            "agent_list"
+          ]
+        }
+      },
+      "tags": [
+        "console",
+        "authorization"
+      ]
+    }
+  ],
   "resolvers": [],
   "app_agent": {
     "name": "delegated-token-agent",
     "display_name": "Delegated Token Agent",
-    "description": "App agent used by the three Agent Gateways of the delegated-token demo (whoami + admission)",
+    "description": "App agent used by the three Agent Gateways of the delegated-token demo (whoami + admission) and by its console (three read queries over the people and the workflows)",
     "api_permissions": [
       "Authorization",
       "Capture",

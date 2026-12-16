@@ -75,6 +75,41 @@
         <span id="reply"></span>
       </div>
 
+      <section class="card" id="sceneCard">
+        <div class="card-head">
+          <h2>The scene</h2>
+          <p class="hint" id="sceneKicker"></p>
+        </div>
+        <h3 class="scene-title" id="sceneTitle"></h3>
+        <p class="scene-story" id="sceneStory"></p>
+        <dl class="scene-facts" id="sceneFacts"></dl>
+
+        <figure class="graph">
+          <figcaption>
+            <b>The path of the request</b>
+            <span id="flowCaption">Grey until a request is sent. Then each part shows what happened there.</span>
+          </figcaption>
+          <div class="graph-scroll"><svg id="flowGraph" role="img" aria-labelledby="flowCaption"></svg></div>
+          <ul class="legend">
+            <li><i class="dot good"></i>token delivered</li>
+            <li><i class="dot bad"></i>refused, failed or leaked</li>
+            <li><i class="dot warn"></i>refused by policy</li>
+            <li><i class="dot idle"></i>not reached</li>
+            <li><i class="dash"></i>call made without the package</li>
+          </ul>
+        </figure>
+
+        <figure class="graph">
+          <figcaption>
+            <b>What the graph allows</b>
+            <span id="policyCaption"></span>
+          </figcaption>
+          <div class="graph-scroll"><svg id="policyGraph" role="img" aria-labelledby="policyCaption"></svg></div>
+          <ul class="asks" id="policyAsks"></ul>
+          <p class="hint" id="policySource"></p>
+        </figure>
+      </section>
+
       <section class="card">
         <div class="card-head">
           <h2>The hops</h2>
@@ -115,6 +150,7 @@
     </section>
   </main>
 
+  <script src="/static/scene.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>
