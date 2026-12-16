@@ -101,10 +101,12 @@ async function getJSON(url, options) {
 
 // ---------- who ----------
 
-// Whether a person of the graph is the logged-in account: by token subject, or by email for the shipped file.
+// Whether a person of the graph is the logged-in account. A Person node is matched by its subject, as the
+// gateways resolve it: the same email on another subject is another person. The shipped file has no
+// subjects, so its people are matched by email.
 function isMe(person) {
   if (!state.me?.logged_in) return false;
-  return (person.sub && person.sub === state.me.sub) || (Boolean(person.email) && person.email === state.me.email);
+  return person.sub ? person.sub === state.me.sub : Boolean(person.email) && person.email === state.me.email;
 }
 
 // What the line under the Send button says: why it is disabled, or which login a chosen scene waits for.
@@ -410,9 +412,30 @@ async function run() {
 // ---------- start ----------
 
 // The people and the workflows, as the graph holds them now (or the shipped file, when it cannot be read).
+// Reports whether anything changed, so an unchanged answer redraws nothing.
 async function loadGraph() {
   const { body } = await getJSON("/api/graph").catch(() => ({ body: null }));
-  if (body?.people) state.graph = body;
+  if (!body?.people) return false;
+  const changed = JSON.stringify(body) !== JSON.stringify(state.graph);
+  state.graph = body;
+  return changed;
+}
+
+// Redraw what the graph feeds, keeping the keyboard focus: the login links and the scene buttons are rebuilt.
+function redrawGraph() {
+  const focused = document.activeElement;
+  const sceneIndex = Array.from($("#scenes").children).indexOf(focused);
+  const container = ["#who", "#people"].find((selector) => $(selector).contains(focused));
+  const href = container && focused.tagName === "A" ? focused.getAttribute("href") : null;
+  renderWho();
+  if (sceneIndex >= 0) {
+    $("#scenes").children[sceneIndex]?.focus({ preventScroll: true });
+  } else if (href !== null) {
+    Array.from($(container).querySelectorAll("a"))
+      .find((link) => link.getAttribute("href") === href)
+      ?.focus({ preventScroll: true });
+  }
+  renderScene();
 }
 
 async function loadMe() {
@@ -458,13 +481,18 @@ async function start() {
   listen();
   loadHealth();
   setInterval(loadHealth, 15000);
-  // The graph can change while the page is open: who may use what is redrawn from it every few seconds.
+  // The graph can change while the page is open: who may use what is redrawn when it did. One refresh at a
+  // time: a slow platform must not queue them up.
+  let refreshing = false;
   setInterval(async () => {
-    if (state.busy) return;
-    await loadGraph();
-    if (state.busy) return;
-    renderWho();
-    renderScene();
+    if (state.busy || refreshing) return;
+    refreshing = true;
+    try {
+      const changed = await loadGraph();
+      if (changed && !state.busy) redrawGraph();
+    } finally {
+      refreshing = false;
+    }
   }, 15000);
   // A scene that sent the person to the login page runs once they are back as the person it needs.
   const pending = SCENES.find((scene) => scene.id === sessionStorage.getItem(PENDING_SCENE));

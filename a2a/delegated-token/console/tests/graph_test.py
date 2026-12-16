@@ -132,20 +132,37 @@ async def test_without_query_ids_the_reader_shows_the_shipped_file_and_says_so()
     assert calls == []
 
 
-@pytest.mark.asyncio
-async def test_a_platform_error_falls_back_and_is_asked_again_next_time():
-    """A platform error falls back and is asked again next time."""
-    calls = []
+def refusing(calls):
+    """A platform that refuses every query and counts the calls."""
 
-    def refuse(request):
+    def handler(request):
         calls.append(request)
         return httpx.Response(403, json={"message": "forbidden"})
 
-    graph = reader(refuse)
+    return handler
+
+
+@pytest.mark.asyncio
+async def test_a_platform_error_falls_back_and_is_asked_again_once_the_failure_is_old():
+    """A platform error falls back and is asked again once the failure is old."""
+    calls = []
+    graph = reader(refusing(calls), failure_ttl_seconds=0)
     answer = await graph.read()
     assert (answer["source"], "HTTPStatusError" in answer["reason"]) == (FILE, True)
+    asked = len(calls)
     await graph.read()
-    assert len(calls) > 3
+    assert len(calls) > asked
+
+
+@pytest.mark.asyncio
+async def test_readers_share_a_recent_failure_and_do_not_each_ask_the_platform():
+    """Readers share a recent failure and do not each ask the platform."""
+    calls = []
+    graph = reader(refusing(calls), failure_ttl_seconds=60)
+    first = await graph.read()
+    asked = len(calls)
+    assert await graph.read() is first
+    assert len(calls) == asked
 
 
 @pytest.mark.asyncio

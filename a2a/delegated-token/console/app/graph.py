@@ -11,7 +11,7 @@ invokes. It reads them with three knowledge queries of the delegated-token datas
 
 An Agent node is a gateway, known by the subject of its own token; the console shows it as the service
 behind that gateway. The answer is kept for a few seconds, so a page does not ask the platform on every
-click and a change in the graph still shows quickly.
+click and a change in the graph still shows quickly. A failure is kept for a shorter time.
 
 Without the three query ids, or when the platform does not answer, the reader falls back to the file
 shipped with the console, which mirrors the dataset, and says so.
@@ -128,6 +128,9 @@ class GraphReader:
     services: dict[str, str]
     fallback_file: Path
     ttl_seconds: float = 15.0
+    # How long a failed read is answered from the file before the platform is asked again: readers that
+    # waited for a slow failure share its answer and do not each wait for the platform in turn.
+    failure_ttl_seconds: float = 5.0
     _kept: dict[str, Any] | None = field(default=None, repr=False)
     _kept_at: float = field(default=0.0, repr=False)
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
@@ -165,15 +168,17 @@ class GraphReader:
         if not self.configured:
             return self._from_file("the console has no query ids for the graph (PEOPLE_QUERY_ID and the two others)")
         async with self._lock:
-            if self._kept is not None and time.monotonic() - self._kept_at < self.ttl_seconds:
-                return self._kept
+            if self._kept is not None:
+                ttl = self.ttl_seconds if self._kept["source"] == LIVE else self.failure_ttl_seconds
+                if time.monotonic() - self._kept_at < ttl:
+                    return self._kept
             try:
                 answer = await self._from_graph()
             except (httpx.HTTPError, ValueError) as exc:
                 logger.warning("reading the graph failed: %s", exc)
-                # A failure is not kept: the next read asks the platform again.
-                return self._from_file(f"the platform did not answer: {type(exc).__name__}: {exc}"[:_ERROR_CHARS])
-            if not answer["people"]:
-                return self._from_file("the graph answered no Person: is the dataset provisioned?")
+                answer = self._from_file(f"the platform did not answer: {type(exc).__name__}: {exc}"[:_ERROR_CHARS])
+            else:
+                if not answer["people"]:
+                    answer = self._from_file("the graph answered no Person: is the dataset provisioned?")
             self._kept, self._kept_at = answer, time.monotonic()
             return answer
