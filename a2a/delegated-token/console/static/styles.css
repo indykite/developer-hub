@@ -216,3 +216,56 @@ select { font: inherit; padding: 0.35rem 0.4rem; border: 1px solid var(--line); 
   .ledger li.rec { grid-template-columns: 1fr; }
 }
 .scenes button:disabled { opacity: 0.55; cursor: progress; }
+
+/* ---- the scene: the use case in words, and two diagrams ---- */
+.scene-title { margin: 0 0 0.3rem; font-size: 1.15rem; }
+.scene-story { margin: 0 0 0.8rem; max-width: 75ch; }
+.scene-facts { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.35rem 0.9rem; margin: 0 0 1rem; font-size: 0.9rem; }
+.scene-facts dt { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; padding-top: 0.12rem; }
+.scene-facts dd { margin: 0; }
+.graph { margin: 0 0 1rem; padding: 0.8rem; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+.graph:last-child { margin-bottom: 0; }
+.graph figcaption { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; align-items: baseline; margin-bottom: 0.5rem; }
+.graph figcaption b { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.graph figcaption span { font-size: 0.86rem; color: var(--ink); }
+.graph-scroll { overflow-x: auto; }
+.graph svg { display: block; width: 100%; min-width: 760px; height: auto; font-family: var(--sans); }
+#flowGraph { min-width: 0; max-width: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.5rem 0 0; padding: 0; list-style: none; font-size: 0.78rem; color: var(--muted); }
+.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; }
+.legend .dot.good { background: var(--good); }
+.legend .dot.bad { background: var(--bad); }
+.legend .dot.warn { background: var(--warn); }
+.legend .dot.idle { background: #b8c2cc; }
+.legend .dash { display: inline-block; width: 22px; margin-right: 0.35rem; border-top: 2px dashed var(--bad); vertical-align: middle; }
+.asks { list-style: none; margin: 0.6rem 0 0.4rem; padding: 0; display: grid; gap: 0.3rem; font-size: 0.88rem; }
+.asks li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.6rem; align-items: baseline; }
+.asks b { font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.asks .yes b { color: var(--good); }
+.asks .no b { color: var(--bad); }
+.asks code { font-size: 0.82rem; }
+
+svg .g-node rect, svg .g-node circle { fill: #f3f5f7; stroke: #b8c2cc; stroke-width: 1.5; }
+svg .g-node text { fill: var(--ink); font-size: 12px; }
+svg .g-node .sub { fill: var(--muted); font-size: 10.5px; }
+svg .g-node.gateway rect { fill: var(--gateway-soft); stroke: #e0a877; }
+svg .g-node.gateway text { font-family: var(--mono); font-size: 11.5px; fill: var(--gateway); }
+svg .g-node.person circle { fill: var(--accent-soft); stroke: #9cc0ea; }
+svg .g-node.good rect, svg .g-node.good circle { stroke: var(--good); stroke-width: 2.2; fill: var(--good-soft); }
+svg .g-node.bad rect { stroke: var(--bad); stroke-width: 2.2; fill: var(--bad-soft); }
+svg .g-node.warn rect { stroke: var(--warn); stroke-width: 2.2; fill: var(--warn-soft); }
+svg .g-node.good text, svg .g-node.bad text, svg .g-node.warn text { fill: var(--ink); }
+svg .g-node.workflow rect { fill: #eef1f4; stroke: #9aa7b3; }
+svg .g-node.needed rect { stroke: var(--ink); stroke-width: 2.2; }
+svg .g-edge { stroke: #b8c2cc; stroke-width: 2; fill: none; }
+svg .g-edge.good { stroke: var(--good); }
+svg .g-edge.bad { stroke: var(--bad); }
+svg .g-edge.warn { stroke: var(--warn); }
+svg .g-edge.plain { stroke-dasharray: 6 5; }
+svg .g-edge.missing { stroke: var(--bad); stroke-dasharray: 3 5; }
+svg .g-label { font-size: 10.5px; fill: var(--muted); text-anchor: middle; }
+svg .g-label.good { fill: var(--good); }
+svg .g-label.bad { fill: var(--bad); }
+svg .g-label.warn { fill: var(--warn); }
+svg .g-rel { font-size: 10px; fill: var(--muted); text-anchor: middle; font-family: var(--mono); }
+svg .g-rel.missing { fill: var(--bad); }

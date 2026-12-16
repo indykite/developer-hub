@@ -33,6 +33,16 @@ class Settings(BaseSettings):
     # IndyKite Token Service: probed for health only.
     token_service_url: HttpUrl
 
+    # IndyKite platform: the console reads the people and the workflows from the graph with three
+    # knowledge queries of the dataset. All optional: without them the console shows the file it ships.
+    indykite_base_url: str = ""
+    app_agent_credentials_token: SecretStr = SecretStr("")
+    people_query_id: str = ""
+    trigger_edges_query_id: str = ""
+    workflow_paths_query_id: str = ""
+    # How long an answer of the graph is kept before the platform is asked again.
+    graph_ttl_seconds: float = Field(default=15.0, ge=0)
+
     # Audit webhook the gateways and the Token Service deliver to.
     audit_webhook_api_key: SecretStr
     audit_buffer_size: int = Field(default=500, gt=0)

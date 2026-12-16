@@ -89,7 +89,7 @@ const CODE = {
   },
 };
 
-const state = { me: null, config: null, busy: false, scene: null };
+const state = { me: null, config: null, graph: null, busy: false, scene: null, result: null };
 // The scene waiting for another person to log in: the login reloads the page, so it is kept for the tab.
 const PENDING_SCENE = "delegated-token-pending-scene";
 
@@ -111,7 +111,7 @@ function renderWho() {
   }
   const list = $("#people");
   list.replaceChildren();
-  for (const person of state.config?.people || []) {
+  for (const person of state.graph?.people || []) {
     const item = el("li", state.me?.email === person.email ? "me" : "");
     const text = el("div");
     text.append(el("b", "", person.name), el("small", "", `${person.role} · may use: ${person.may}`));
@@ -148,10 +148,12 @@ function applyScene(scene) {
   document.querySelector(`input[name="auth"][value="${scene.auth}"]`).checked = true;
   $("#pkgConcierge").checked = !scene.plain.includes("concierge");
   $("#pkgCustoms").checked = !scene.plain.includes("customs");
+  state.result = null;
   renderScenes();
   renderCode();
+  renderScene();
   if (scene.person && state.me?.email !== scene.person) {
-    const person = (state.config?.people || []).find((p) => p.email === scene.person);
+    const person = (state.graph?.people || []).find((p) => p.email === scene.person);
     sessionStorage.setItem(PENDING_SCENE, scene.id);
     $("#runHint").textContent = `This scene needs ${person?.name || scene.person}: log in as them and it runs.`;
     return;
@@ -170,6 +172,41 @@ function switches() {
     plain_at: plain,
     auth_mode: document.querySelector('input[name="auth"]:checked').value,
   };
+}
+
+// ---------- the scene panel ----------
+
+// The scene the switches amount to: the selected one, or the one whose settings they equal.
+function currentSceneId(asked) {
+  if (state.scene) return state.scene;
+  const same = (scene) =>
+    scene.route === asked.route &&
+    scene.auth === asked.auth_mode &&
+    scene.plain.length === asked.plain_at.length &&
+    scene.plain.every((id) => asked.plain_at.includes(id)) &&
+    (!scene.person || scene.person === state.me?.email);
+  return SCENES.find(same)?.id || null;
+}
+
+function renderScene() {
+  const asked = switches();
+  const sceneId = currentSceneId(asked);
+  const people = state.graph?.people || [];
+  // Before a login the panel describes the scene for the person it needs, or for the first of the people.
+  const wanted = SCENES.find((scene) => scene.id === sceneId)?.person;
+  const person = people.find((p) => p.email === state.me?.email) || people.find((p) => p.email === wanted) || people[0];
+  Scene.render({
+    sceneId,
+    route: asked.route,
+    plainAt: asked.plain_at,
+    authMode: asked.auth_mode,
+    person,
+    personName: person?.name || "The person",
+    workflows: state.graph?.workflows || [],
+    source: state.graph?.source || "",
+    reason: state.graph?.reason || "",
+    result: state.result,
+  });
 }
 
 // ---------- code ----------
@@ -341,6 +378,9 @@ async function run() {
     renderWho();
     return;
   }
+  state.result = body;
+  await loadGraph();
+  renderScene();
   banner.className = `banner ${body.summary.tone}`;
   $("#headline").textContent = body.summary.headline;
   $("#reply").textContent = body.answer.reply ? `Answer: ${body.answer.reply}` : "";
@@ -350,6 +390,12 @@ async function run() {
 }
 
 // ---------- start ----------
+
+// The people and the workflows, as the graph holds them now (or the shipped file, when it cannot be read).
+async function loadGraph() {
+  const { body } = await getJSON("/api/graph").catch(() => ({ body: null }));
+  if (body?.people) state.graph = body;
+}
 
 async function loadMe() {
   const { body } = await getJSON("/api/me");
@@ -367,7 +413,7 @@ async function loadHealth() {
 }
 
 async function start() {
-  const [config] = await Promise.all([getJSON("/api/config"), loadMe()]);
+  const [config] = await Promise.all([getJSON("/api/config"), loadMe(), loadGraph()]);
   state.config = config.body;
   renderWho();
   renderScenes();
@@ -378,11 +424,17 @@ async function start() {
     $("#headline").textContent = `Login failed: ${error}`;
   }
   document.querySelectorAll('input[name="route"]').forEach((input) => input.addEventListener("change", renderCode));
-  $("#run").addEventListener("click", () => {
-    state.scene = null;
-    renderScenes();
-    run();
-  });
+  // A switch changed by hand ends the selected scene: the panel then describes the switches as they are.
+  document.querySelectorAll(".controls input, .controls select").forEach((input) =>
+    input.addEventListener("change", () => {
+      state.scene = null;
+      state.result = null;
+      renderScenes();
+      renderScene();
+    }),
+  );
+  renderScene();
+  $("#run").addEventListener("click", run);
   const recent = await getJSON("/api/audit/recent?limit=30");
   addRecords(recent.body.entries || [], false);
   listen();

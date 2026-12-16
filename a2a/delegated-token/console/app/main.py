@@ -18,6 +18,7 @@ from app.audit import AuditHub
 from app.auth import Auth0Login, bearer_for, require_session
 from app.auth import router as auth_router
 from app.config import Settings
+from app.graph import GraphReader
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -44,8 +45,23 @@ class State:
         self.settings = settings
         self.http = httpx.AsyncClient(timeout=settings.request_timeout_seconds)
         self.audit = AuditHub(settings.audit_webhook_api_key.get_secret_value(), settings.audit_buffer_size)
-        self.people = json.loads(settings.people_file.read_text(encoding="utf-8"))["people"]
         self.subjects = settings.gateway_subjects()
+        # Who can trigger which workflow, and the gateways each workflow invokes: read from the graph. An
+        # Agent node is named by its gateway's subject; the page shows the service behind that gateway.
+        behind = {gateway: service for service, gateway in lane.GATEWAYS.items()}
+        self.graph = GraphReader(
+            client=self.http,
+            base_url=settings.indykite_base_url,
+            credential=settings.app_agent_credentials_token.get_secret_value(),
+            query_ids={
+                "people": settings.people_query_id,
+                "edges": settings.trigger_edges_query_id,
+                "paths": settings.workflow_paths_query_id,
+            },
+            services={subject: behind[gateway] for subject, gateway in self.subjects.items()},
+            fallback_file=settings.people_file,
+            ttl_seconds=settings.graph_ttl_seconds,
+        )
         self.login = Auth0Login(
             domain=settings.auth0_domain,
             client_id=settings.console_idp_client_id,
@@ -82,16 +98,21 @@ async def index(request: Request) -> FileResponse:
 
 @app.get("/api/config")
 async def config(request: Request) -> dict[str, Any]:
-    """Return what the page needs to draw itself: the people, the fleet and the names of the gateways."""
+    """Return what the page needs to draw itself: the fleet and the names of the gateways."""
     ctx = _ctx(request)
     return {
-        "people": ctx.people,
         "entry_gateway": str(ctx.settings.entry_gateway_url),
         "gateways": lane.GATEWAYS,
         "labels": lane.LABELS,
         "issuer": ctx.login.issuer,
         "people_audience": ctx.settings.auth0_people_audience,
     }
+
+
+@app.get("/api/graph")
+async def graph(request: Request) -> dict[str, Any]:
+    """Return the people and the workflows as the graph holds them now, and where the answer came from."""
+    return await _ctx(request).graph.read()
 
 
 @app.get("/api/health/console")

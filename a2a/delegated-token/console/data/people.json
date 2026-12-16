@@ -4,25 +4,56 @@
       "name": "Millicent Contextsworth",
       "email": "millicent@contextsworth.com",
       "role": "Freight desk",
-      "may": "tracking and customs"
+      "may": "tracking and customs",
+      "workflows": [
+        "wf-track",
+        "wf-customs"
+      ]
     },
     {
       "name": "Vivienne Boardroom",
       "email": "vivienne@boardroom.com",
       "role": "Freight desk supervisor",
-      "may": "tracking and customs"
+      "may": "tracking and customs",
+      "workflows": [
+        "wf-track",
+        "wf-customs"
+      ]
     },
     {
       "name": "Percival Contextsworth",
       "email": "percival@contextsworth.com",
       "role": "Warehouse",
-      "may": "tracking only"
+      "may": "tracking only",
+      "workflows": [
+        "wf-track"
+      ]
     },
     {
       "name": "Preston Capitalworth",
       "email": "preston@capitalworth.com",
       "role": "Visitor",
-      "may": "nothing"
+      "may": "nothing",
+      "workflows": []
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wf-track",
+      "name": "Track a shipment",
+      "path": [
+        "concierge",
+        "tracking"
+      ]
+    },
+    {
+      "id": "wf-customs",
+      "name": "Customs clearance",
+      "path": [
+        "concierge",
+        "customs",
+        "tracking"
+      ]
     }
   ]
 }
