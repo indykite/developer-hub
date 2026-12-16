@@ -101,6 +101,23 @@ async function getJSON(url, options) {
 
 // ---------- who ----------
 
+// Whether a person of the graph is the logged-in account: by token subject, or by email for the shipped file.
+function isMe(person) {
+  if (!state.me?.logged_in) return false;
+  return (person.sub && person.sub === state.me.sub) || (Boolean(person.email) && person.email === state.me.email);
+}
+
+// What the line under the Send button says: why it is disabled, or which login a chosen scene waits for.
+function runHint() {
+  if (!state.me?.logged_in && !sessionStorage.getItem(PENDING_SCENE)) return "Log in as one of the people first.";
+  const pending = SCENES.find((scene) => scene.id === sessionStorage.getItem(PENDING_SCENE));
+  if (pending && state.me?.email !== pending.person) {
+    const person = (state.graph?.people || []).find((p) => p.email === pending.person);
+    return `This scene needs ${person?.name || pending.person}: log in as them and it runs.`;
+  }
+  return "";
+}
+
 function renderWho() {
   const who = $("#who");
   who.replaceChildren();
@@ -112,7 +129,7 @@ function renderWho() {
   const list = $("#people");
   list.replaceChildren();
   for (const person of state.graph?.people || []) {
-    const item = el("li", state.me?.email === person.email ? "me" : "");
+    const item = el("li", isMe(person) ? "me" : "");
     const text = el("div");
     text.append(el("b", "", person.name), el("small", "", `${person.role} · may use: ${person.may}`));
     const link = el("a", "", "log in");
@@ -122,7 +139,7 @@ function renderWho() {
   }
   $("#run").disabled = state.busy || !state.me?.logged_in;
   renderScenes();
-  $("#runHint").textContent = state.me?.logged_in ? "" : "Log in as one of the people first.";
+  $("#runHint").textContent = runHint();
 }
 
 // ---------- scenes and switches ----------
@@ -153,12 +170,12 @@ function applyScene(scene) {
   renderCode();
   renderScene();
   if (scene.person && state.me?.email !== scene.person) {
-    const person = (state.graph?.people || []).find((p) => p.email === scene.person);
     sessionStorage.setItem(PENDING_SCENE, scene.id);
-    $("#runHint").textContent = `This scene needs ${person?.name || scene.person}: log in as them and it runs.`;
+    $("#runHint").textContent = runHint();
     return;
   }
   sessionStorage.removeItem(PENDING_SCENE);
+  $("#runHint").textContent = runHint();
   if (state.me?.logged_in) run();
 }
 
@@ -189,19 +206,24 @@ function currentSceneId(asked) {
 }
 
 function renderScene() {
-  const asked = switches();
+  // A result is drawn with the request that produced it: the switches may have moved since it was sent.
+  const asked = state.result ? { ...state.result.request, auth_mode: state.result.auth_mode } : switches();
   const sceneId = currentSceneId(asked);
   const people = state.graph?.people || [];
-  // Before a login the panel describes the scene for the person it needs, or for the first of the people.
+  // Logged out, the panel previews the scene for the person it needs, or for the first of the people. Logged
+  // in, it shows that account only: an account that is no Person of the graph has no permissions to show.
   const wanted = SCENES.find((scene) => scene.id === sceneId)?.person;
-  const person = people.find((p) => p.email === state.me?.email) || people.find((p) => p.email === wanted) || people[0];
+  const loggedIn = Boolean(state.me?.logged_in);
+  const person = loggedIn ? people.find(isMe) : people.find((p) => p.email === wanted) || people[0];
   Scene.render({
     sceneId,
     route: asked.route,
+    shipment: asked.shipment,
     plainAt: asked.plain_at,
     authMode: asked.auth_mode,
     person,
-    personName: person?.name || "The person",
+    unmatched: loggedIn && !person,
+    personName: person?.name || state.me?.name || "The person",
     workflows: state.graph?.workflows || [],
     source: state.graph?.source || "",
     reason: state.graph?.reason || "",
@@ -355,38 +377,34 @@ async function run() {
   $("#headline").textContent = "Sending the request";
   $("#reply").textContent = "";
   document.querySelectorAll("#ledger .fresh").forEach((node) => node.classList.remove("fresh"));
-  let result;
+  // Busy until the result is on the page: a request started in between would be overwritten by this one.
   try {
-    result = await getJSON("/api/run", {
+    const { ok, status, body } = await getJSON("/api/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(switches()),
     });
+    if (!ok) {
+      banner.className = "banner bad";
+      $("#headline").textContent = status === 401 ? "Your login expired: log in again." : `The console answered ${status}.`;
+      if (status === 401) await loadMe();
+      return;
+    }
+    await loadGraph();
+    state.result = body;
+    renderScene();
+    banner.className = `banner ${body.summary.tone}`;
+    $("#headline").textContent = body.summary.headline;
+    $("#reply").textContent = body.answer.reply ? `Answer: ${body.answer.reply}` : "";
+    renderLane(body);
+    addRecords(body.records || [], true);
   } catch {
     banner.className = "banner bad";
     $("#headline").textContent = "The console could not be reached. Try again.";
-    return;
   } finally {
     state.busy = false;
     renderWho();
   }
-  const { ok, status, body } = result;
-  if (!ok) {
-    banner.className = "banner bad";
-    $("#headline").textContent = status === 401 ? "Your login expired: log in again." : `The console answered ${status}.`;
-    if (status === 401) await loadMe();
-    renderWho();
-    return;
-  }
-  state.result = body;
-  await loadGraph();
-  renderScene();
-  banner.className = `banner ${body.summary.tone}`;
-  $("#headline").textContent = body.summary.headline;
-  $("#reply").textContent = body.answer.reply ? `Answer: ${body.answer.reply}` : "";
-  renderLane(body);
-  addRecords(body.records || [], true);
-  renderWho();
 }
 
 // ---------- start ----------
@@ -440,6 +458,14 @@ async function start() {
   listen();
   loadHealth();
   setInterval(loadHealth, 15000);
+  // The graph can change while the page is open: who may use what is redrawn from it every few seconds.
+  setInterval(async () => {
+    if (state.busy) return;
+    await loadGraph();
+    if (state.busy) return;
+    renderWho();
+    renderScene();
+  }, 15000);
   // A scene that sent the person to the login page runs once they are back as the person it needs.
   const pending = SCENES.find((scene) => scene.id === sessionStorage.getItem(PENDING_SCENE));
   if (pending && state.me?.email === pending.person) applyScene(pending);

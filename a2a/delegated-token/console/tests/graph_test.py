@@ -78,7 +78,8 @@ def test_an_agent_the_console_does_not_know_keeps_its_id():
 def test_an_edge_to_a_workflow_without_a_path_is_left_out():
     """An edge to a workflow without a path is left out: no gateway could admit over it."""
     people = assemble(PEOPLE, [*EDGES, edge("auth0|p", "wf-ghost", "Ghost")], PATHS, SERVICES)["people"]
-    assert next(p for p in people if p["name"] == "Percival")["workflows"] == ["wf-track"]
+    workflows = {p["name"]: p["workflows"] for p in people}
+    assert workflows["Percival"] == ["wf-track"]
 
 
 def reader(handler, **overrides):

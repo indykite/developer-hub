@@ -45,6 +45,47 @@ def _title(names: list[str]) -> str:
     return " and ".join(name[0].lower() + name[1:] for name in names)
 
 
+def _triggers(edge_rows: list[dict[str, Any]]) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """Read the CAN_TRIGGER rows: the workflows of each person, and the name of each workflow."""
+    triggers: dict[str, list[str]] = {}
+    names: dict[str, str] = {}
+    for row in edge_rows:
+        nodes = row.get("nodes") or {}
+        person, workflow = nodes.get("p.external_id"), nodes.get("wf.external_id")
+        if not person or not workflow:
+            continue
+        triggers.setdefault(str(person), []).append(str(workflow))
+        if nodes.get("wf.property.name"):
+            names[str(workflow)] = str(nodes["wf.property.name"])
+    return triggers, names
+
+
+def _paths(path_rows: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Read the INVOKES rows: one row per workflow and path length, the longest list being the whole path."""
+    paths: dict[str, list[str]] = {}
+    for row in path_rows:
+        values = row.get("aggregate_values") or {}
+        workflow, agents = values.get("workflow"), values.get("agent_list")
+        if not workflow or not isinstance(agents, list):
+            continue
+        if len(agents) > len(paths.get(str(workflow), [])):
+            paths[str(workflow)] = [str(agent) for agent in agents]
+    return paths
+
+
+def _person(nodes: dict[str, Any], workflows: list[str], names: dict[str, str]) -> dict[str, Any]:
+    """Describe one Person row with the workflows they can trigger."""
+    sub = str(nodes["p.external_id"])
+    return {
+        "sub": sub,
+        "name": str(nodes.get("p.property.name") or sub),
+        "email": str(nodes.get("p.property.email") or ""),
+        "role": str(nodes.get("p.property.title") or ""),
+        "workflows": workflows,
+        "may": _title([names.get(w, w) for w in workflows]),
+    }
+
+
 def assemble(
     people_rows: list[dict[str, Any]],
     edge_rows: list[dict[str, Any]],
@@ -56,51 +97,22 @@ def assemble(
     `services` maps the external id of an Agent node to the service behind that gateway. An Agent the
     console does not know keeps its external id, so a path is never silently shortened.
     """
-    names: dict[str, str] = {}
-    triggers: dict[str, list[str]] = {}
-    for row in edge_rows:
-        nodes = row.get("nodes") or {}
-        person, workflow = nodes.get("p.external_id"), nodes.get("wf.external_id")
-        if not person or not workflow:
-            continue
-        triggers.setdefault(str(person), []).append(str(workflow))
-        if nodes.get("wf.property.name"):
-            names[str(workflow)] = str(nodes["wf.property.name"])
-
-    # One row per workflow and path length: the longest list is the whole path.
-    paths: dict[str, list[str]] = {}
-    for row in path_rows:
-        values = row.get("aggregate_values") or {}
-        workflow, agents = values.get("workflow"), values.get("agent_list")
-        if not workflow or not isinstance(agents, list):
-            continue
-        if len(agents) > len(paths.get(str(workflow), [])):
-            paths[str(workflow)] = [str(agent) for agent in agents]
-
+    triggers, names = _triggers(edge_rows)
+    paths = _paths(path_rows)
     workflows = [
         {"id": workflow, "name": names.get(workflow, workflow), "path": [services.get(a, a) for a in agents]}
         for workflow, agents in sorted(paths.items(), key=lambda item: (len(item[1]), item[0]))
     ]
-    known = {workflow["id"] for workflow in workflows}
     order = {workflow["id"]: index for index, workflow in enumerate(workflows)}
 
     people = []
     for row in people_rows:
         nodes = row.get("nodes") or {}
-        sub = nodes.get("p.external_id")
-        if not sub:
+        if not nodes.get("p.external_id"):
             continue
-        mine = sorted({w for w in triggers.get(str(sub), []) if w in known}, key=order.__getitem__)
-        people.append(
-            {
-                "sub": str(sub),
-                "name": str(nodes.get("p.property.name") or sub),
-                "email": str(nodes.get("p.property.email") or ""),
-                "role": str(nodes.get("p.property.title") or ""),
-                "workflows": mine,
-                "may": _title([names.get(w, w) for w in mine]),
-            },
-        )
+        # A workflow without a path is left out: no gateway could admit anyone over it.
+        mine = sorted({w for w in triggers.get(str(nodes["p.external_id"]), []) if w in order}, key=order.__getitem__)
+        people.append(_person(nodes, mine, names))
     people.sort(key=lambda person: (-len(person["workflows"]), person["name"]))
     return {"people": people, "workflows": workflows}
 

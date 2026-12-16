@@ -37,7 +37,7 @@ const Scene = (() => {
       story:
         "Someone at the freight desk asks where a shipment is. The Freight Concierge does not know: it calls the " +
         "shipment_status tool of the tracking MCP server. Both sit behind their own Agent Gateway.",
-      asked: "Where is shipment KX-1042?",
+      asked: "Where is shipment {shipment}?",
       watch:
         "The tracking server receives a token for the same person, with two gateways in its chain. It never sees " +
         "the person's own Auth0 token.",
@@ -50,7 +50,7 @@ const Scene = (() => {
       story:
         "A customs question goes one step further. The concierge hands it to the Customs Agent, which looks the " +
         "shipment up on the tracking server. Three gateways, one token, re-issued at each of them.",
-      asked: "What is the customs status of shipment KX-1042?",
+      asked: "What is the customs status of shipment {shipment}?",
       watch: "The chain grows by exactly one gateway per row. The subject stays the person all the way.",
       why:
         "Each hop only adds itself. No agent can drop an earlier hop or pretend the request came from somewhere " +
@@ -61,7 +61,7 @@ const Scene = (() => {
       story:
         "The same tracking request, but the concierge makes its outbound call with the MCP SDK's own HTTP client, " +
         "as code written without the package would.",
-      asked: "Where is shipment KX-1042?",
+      asked: "Where is shipment {shipment}?",
       watch: "iag-tracking answers 401. The concierge had the token; it just never sent it.",
       why:
         "A gateway does not guess who a call is for. Propagation is the agent's job, and without it a multi-agent " +
@@ -72,7 +72,7 @@ const Scene = (() => {
       story:
         "The concierge uses the package, the Customs Agent does not. This is the usual way a chain breaks in " +
         "practice: one team's agent is updated, the next one is not.",
-      asked: "What is the customs status of shipment KX-1042?",
+      asked: "What is the customs status of shipment {shipment}?",
       watch: "Row 2 is green, row 3 is red. The token reached customs and stopped there.",
       why: "Every agent on the path has to send the token on. The page shows exactly which one did not.",
     },
@@ -103,7 +103,7 @@ const Scene = (() => {
       story:
         "Percival works in the warehouse. He may track shipments, but customs questions are not his. He asks one " +
         "anyway, and every agent on the way uses the package correctly.",
-      asked: "What is the customs status of shipment KX-1042?",
+      asked: "What is the customs status of shipment {shipment}?",
       watch: "iag-concierge admits him. iag-customs receives a valid token and answers 403.",
       why:
         "Carrying the token is not permission. Each gateway asks the platform whether this person may reach it " +
@@ -112,7 +112,7 @@ const Scene = (() => {
     door: {
       title: "No token at the door",
       story: "The console sends the request without any Authorization header.",
-      asked: "Where is shipment KX-1042?",
+      asked: "Where is shipment {shipment}?",
       watch: "One row only: iag-concierge answers 401 and nothing behind it is called.",
       why: "A workflow starts with a person. Without one there is no delegated token to issue, and no chain.",
     },
@@ -136,7 +136,7 @@ const Scene = (() => {
       document.querySelector("#sceneKicker").textContent = "The use case, and what to look for.";
       document.querySelector("#sceneTitle").textContent = text.title;
       document.querySelector("#sceneStory").textContent = text.story;
-      add("The person asks", text.asked);
+      add("The person asks", text.asked.replace("{shipment}", view.shipment));
       add("Path", `${view.personName} → ${path}`);
       add("What to watch", text.watch);
       add("Why it matters", text.why);
@@ -269,7 +269,9 @@ const Scene = (() => {
     const person = view.person;
     if (!person) {
       svg.setAttribute("viewBox", "0 0 760 10");
-      caption.textContent = "Log in as one of the people to see what the graph allows them.";
+      caption.textContent = view.unmatched
+        ? `${view.personName} is logged in but is no Person of the graph: every gateway refuses them.`
+        : "Log in as one of the people to see what the graph allows them.";
       return;
     }
     const workflows = view.workflows;
@@ -277,9 +279,10 @@ const Scene = (() => {
     const gated = ROUTES[view.route].filter((id) => SERVICES[id].gateway);
     const needed = new Set();
     const rows = workflows.map((wf, row) => ({ wf, y: 44 + row * 78 }));
-    const height = 44 + (rows.length - 1) * 78 + 46;
+    // A graph without any workflow path still shows the person, and every gateway refusing.
+    const height = 44 + Math.max(0, rows.length - 1) * 78 + 46;
     svg.setAttribute("viewBox", `0 0 900 ${height}`);
-    const personY = (rows[0].y + rows[rows.length - 1].y) / 2;
+    const personY = rows.length ? (rows[0].y + rows[rows.length - 1].y) / 2 : 44;
     gated.forEach((id, i) => {
       const chain = gated.slice(0, i + 1);
       const matches = allowed(person, workflows, chain);
