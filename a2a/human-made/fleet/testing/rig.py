@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 import jwt
 import uvicorn
+from cryptography.hazmat.primitives.asymmetric import rsa
 from indykite_delegated_token import A2A_EXTENSION_URI, DELEGATED_TOKEN_HEADER, MCP_EXTENSION_ID
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
@@ -29,8 +30,10 @@ from starlette.routing import Route
 if TYPE_CHECKING:
     from starlette.requests import Request
 
-# Made for each run: the rig signs and verifies its own tokens, and nothing else reads them.
-SIGNING_KEY = secrets.token_urlsafe(32)
+# Made for each run: the rig signs its own tokens as the Token Service does, and the fleet checks them with
+# the public half.
+SIGNING_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+ISSUER, AUDIENCE = "https://token-service.rig", "rig-agents"
 # One bearer token per person of the demo, made for each run: the stand-in for their Auth0 access token.
 SELECTION = json.loads((Path(__file__).resolve().parent.parent.parent / "tools" / "selection.json").read_text())
 PEOPLE = {name: person["sub"] for name, person in SELECTION["people"].items()}
@@ -58,8 +61,8 @@ def mint(sub: str, actor: str, previous: dict[str, Any] | None) -> str:
     act: dict[str, Any] = {"sub": actor}
     if previous:
         act["act"] = previous
-    claims = {"sub": sub, "iss": "rig", "aud": "rig-agents", "exp": int(time.time()) + 300, "act": act}
-    return jwt.encode(claims, SIGNING_KEY, algorithm="HS256")
+    claims = {"sub": sub, "iss": ISSUER, "aud": AUDIENCE, "exp": int(time.time()) + 300, "act": act}
+    return jwt.encode(claims, SIGNING_KEY, algorithm="RS256")
 
 
 def gateway(name: str, protocol: str, base_url: str, upstream: str) -> Starlette:
@@ -83,7 +86,7 @@ def gateway(name: str, protocol: str, base_url: str, upstream: str) -> Starlette
         delegated = request.headers.get(DELEGATED_TOKEN_HEADER)
         bearer = request.headers.get("authorization", "")
         if delegated:
-            claims = jwt.decode(delegated, SIGNING_KEY, algorithms=["HS256"], audience="rig-agents")
+            claims = jwt.decode(delegated, SIGNING_KEY.public_key(), algorithms=["RS256"], audience=AUDIENCE)
             token = mint(claims["sub"], name, claims.get("act"))
         elif bearer in _SUBJECT_OF:
             token = mint(_SUBJECT_OF[bearer], name, None)
@@ -115,10 +118,11 @@ def gateway(name: str, protocol: str, base_url: str, upstream: str) -> Starlette
 
 @dataclass
 class Rig:
-    """The running fleet: the URL of the entry gateway and of the catalogue itself, and how to stop the servers."""
+    """The running fleet: the URL of the entry gateway, of the two MCP servers themselves, and how to stop it."""
 
     entry_url: str
     catalogue_url: str
+    registry_url: str
     servers: list[uvicorn.Server]
 
     def stop(self) -> None:
@@ -137,6 +141,7 @@ def start() -> Rig:
     import verifier  # noqa: PLC0415
     from library import Library  # noqa: PLC0415
     from local_authz import LocalAuthorizer  # noqa: PLC0415
+    from tokens import TokenCheck  # noqa: PLC0415
 
     names = (
         "catalogue",
@@ -152,6 +157,7 @@ def start() -> Rig:
     url = {name: f"http://127.0.0.1:{port}" for name, port in ports.items()}
     library = Library.from_env()
     authorizer = LocalAuthorizer.from_dataset()
+    check = TokenCheck(issuer=ISSUER, audience=AUDIENCE, key=SIGNING_KEY.public_key())
     catalogue_mcp.configure(library, authorizer, secrets.token_bytes(32))
     registry_mcp.configure(library, authorizer)
     catalogue = hops.Target("catalogue", f"{url['gw-catalogue']}/mcp")
@@ -164,13 +170,13 @@ def start() -> Rig:
         allow_http=False,  # loopback needs no exception
     )
     apps = {
-        "catalogue": catalogue_mcp.app(),
+        "catalogue": catalogue_mcp.app(check),
         "gw-catalogue": gateway("gw-catalogue", "mcp", url["gw-catalogue"], url["catalogue"]),
-        "registry": registry_mcp.app(),
+        "registry": registry_mcp.app(check),
         "gw-registry": gateway("gw-registry", "mcp", url["gw-registry"], url["registry"]),
-        "verifier": agentkit.build_app(verifier.verifier(checker), url["verifier"]),
+        "verifier": agentkit.build_app(verifier.verifier(checker), url["verifier"], check),
         "gw-verifier": gateway("gw-verifier", "a2a", url["gw-verifier"], url["verifier"]),
-        "front-desk": agentkit.build_app(front_desk.front_desk(desk), url["front-desk"]),
+        "front-desk": agentkit.build_app(front_desk.front_desk(desk), url["front-desk"], check),
         "gw-front-desk": gateway("gw-front-desk", "a2a", url["gw-front-desk"], url["front-desk"]),
     }
     servers = []
@@ -184,4 +190,9 @@ def start() -> Rig:
             msg = "the rig did not start"
             raise RuntimeError(msg)
         time.sleep(0.05)
-    return Rig(entry_url=url["gw-front-desk"], catalogue_url=url["catalogue"], servers=servers)
+    return Rig(
+        entry_url=url["gw-front-desk"],
+        catalogue_url=url["catalogue"],
+        registry_url=url["registry"],
+        servers=servers,
+    )

@@ -46,7 +46,10 @@ class Target:
 
 
 def claims() -> dict[str, Any]:
-    """Read the claims of the delegated token of the request being handled; empty without one."""
+    """Read the claims of the delegated token of the request being handled; empty without one.
+
+    The token was checked before the request got here (see tokens.py), so its claims are only read.
+    """
     token = get_delegated_token()
     if not token:
         return {}

@@ -8,9 +8,12 @@ import authz
 import catalogue_mcp
 import front_desk
 import httpx
+import jwt
 import marks
 import pytest
+import registry_mcp
 import rig
+from cryptography.hazmat.primitives.asymmetric import rsa
 
 VERIFIED, CHANGED, REVOKED, UNSIGNED = "trk-42377", "trk-126666", "trk-54470", "trk-54033"
 COOKIE_UNLICENSED = "trk-51006"
@@ -289,3 +292,43 @@ def test_the_platform_is_asked_over_one_client_a_few_questions_at_a_time():
     answers = asyncio.run(many())
     assert all(all(can.values()) for can in answers)
     assert (seen["calls"], seen["most"]) == (36, 3)
+
+
+def call_registry(fleet, token):
+    """Call the registry itself, past its gateway, with a delegated token; return the HTTP status."""
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "sign_master", "arguments": {}}}
+    headers = {"X-IK-Token": token, "Accept": "application/json, text/event-stream"}
+    return httpx.post(f"{fleet.registry_url}/mcp", json=body, headers=headers, timeout=30).status_code
+
+
+def forged(key, **changed):
+    """A token naming a creator, signed with `key`."""
+    claims = {"sub": rig.PEOPLE["millicent"], "iss": rig.ISSUER, "aud": rig.AUDIENCE, "exp": 4102444800, **changed}
+    return jwt.encode(claims, key, algorithm="RS256")
+
+
+def test_a_service_refuses_a_token_the_token_service_did_not_sign(fleet):
+    """A caller that reaches a service past its gateway cannot name a person with a token of its own."""
+    own_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    assert call_registry(fleet, forged(own_key)) == 401
+    assert call_registry(fleet, jwt.encode({"sub": rig.PEOPLE["millicent"]}, "", algorithm="none")) == 401
+    assert call_registry(fleet, "not-a-token") == 401
+
+
+@pytest.mark.parametrize("changed", [{"iss": "https://elsewhere"}, {"aud": "others"}, {"exp": 1}])
+def test_a_service_refuses_a_signed_token_that_is_not_for_it(fleet, changed):
+    """The right key is not enough: the issuer, the audience and the expiry are checked too."""
+    assert call_registry(fleet, forged(rig.SIGNING_KEY, **changed)) == 401
+    assert call_registry(fleet, forged(rig.SIGNING_KEY)) != 401
+
+
+def test_a_mark_the_registry_does_not_know_falls_back_to_the_fingerprint(fleet):
+    """A file whose mark names an unknown record is still found by its audio."""
+    records = registry_mcp.State.records
+    named = next(key for key, record in records.items() if record["track"] == VERIFIED)
+    records["rec-elsewhere"] = records.pop(named)
+    try:
+        _, _, result, _ = ask(fleet, "preston", action="check", file=f"{VERIFIED}.mp3")
+    finally:
+        records[named] = records.pop("rec-elsewhere")
+    assert (result["mark"], result["found_by"], result["outcome"]) == (named, "fingerprint", marks.VERIFIED)

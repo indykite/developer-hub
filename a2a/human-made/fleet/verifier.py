@@ -31,6 +31,7 @@ import marks
 import uvicorn
 from indykite_delegated_token.client import ExtensionRegistry
 from library import Library
+from tokens import TokenCheck
 
 SERVICE = "verifier"
 _PUBLIC_RECORD = ("id", "track", "signer_name", "signed_at", "status")
@@ -74,6 +75,12 @@ def verifier(config: Config) -> agentkit.Agent:
             arguments = {"fingerprint": fingerprint}
             lookup = await hops.call_mcp_tool(config.registry, "find_record", arguments, registry=registry)
         calls = [lookup]
+        by_mark = bool(mark_id and (lookup.get("result") or {}).get("record"))
+        if mark_id and lookup["ok"] and not by_mark:
+            # The mark names a record the registry does not have: the audio may still be a registered recording.
+            arguments = {"fingerprint": fingerprint}
+            lookup = await hops.call_mcp_tool(config.registry, "find_record", arguments, registry=registry)
+            calls.append(lookup)
         if not lookup["ok"]:
             return "The registry could not be asked.", {"file": file, "known": True, "outcome": None}, calls
         record = (lookup.get("result") or {}).get("record")
@@ -84,7 +91,7 @@ def verifier(config: Config) -> agentkit.Agent:
             "outcome": found,
             "headline": marks.HEADLINES[found],
             "mark": mark_id,
-            "found_by": "mark" if mark_id else ("fingerprint" if record else None),
+            "found_by": "mark" if by_mark else ("fingerprint" if record else None),
             "fingerprint": fingerprint,
             "signature_valid": marks.signature_valid(record) if record else None,
             "audio_matches": fingerprint == record["fingerprint"] if record else None,
@@ -125,7 +132,11 @@ def verifier(config: Config) -> agentkit.Agent:
 
 if __name__ == "__main__":
     uvicorn.run(
-        agentkit.build_app(verifier(Config.from_env()), os.environ.get("PUBLIC_URL", "http://localhost:8000")),
+        agentkit.build_app(
+            verifier(Config.from_env()),
+            os.environ.get("PUBLIC_URL", "http://localhost:8000"),
+            TokenCheck.from_env(),
+        ),
         host=os.environ.get("HOST", "0.0.0.0"),  # nosec B104  # noqa: S104 - listens in a container
         port=int(os.environ.get("PORT", "8000")),
     )

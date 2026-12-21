@@ -38,6 +38,14 @@ x-data-env: &data-env
   RECORDS_FILE: /data/registry/records.json
   MEDIA_DIR: /data/media
 
+# How every service of the fleet checks the delegated token a gateway sends
+# it: against the Token Service's keys, for its issuer (token-service.yaml) and
+# the audience the gateways exchange for (iag-base-docker.yaml).
+x-token-check: &token-check
+  TOKEN_SERVICE_JWKS_URL: http://token-service:8102/.well-known/jwks.json
+  TOKEN_SERVICE_ISSUER: https://token-service.human-made.local
+  TOKEN_SERVICE_AUDIENCE: human-made-agents
+
 x-gateway-depends-on: &gateway-depends-on
   console:
     condition: service_healthy
@@ -221,6 +229,7 @@ services:
     !!merge <<: *fleet
     command: ["python", "front_desk.py"]
     environment:
+      !!merge <<: *token-check
       PUBLIC_URL: http://agent-front-desk:8000
       VERIFIER_AGENT_URL: http://iag-verifier:9962
       CATALOGUE_MCP_URL: http://iag-catalogue:9963/mcp
@@ -257,7 +266,7 @@ services:
     !!merge <<: *fleet
     command: ["python", "verifier.py"]
     environment:
-      !!merge <<: *data-env
+      !!merge <<: [*data-env, *token-check]
       PUBLIC_URL: http://agent-verifier:8000
       REGISTRY_MCP_URL: http://iag-registry:9964/mcp
       CATALOGUE_MCP_URL: http://iag-catalogue:9963/mcp
@@ -288,7 +297,7 @@ services:
     !!merge <<: *fleet
     command: ["python", "catalogue_mcp.py"]
     environment:
-      !!merge <<: *data-env
+      !!merge <<: [*data-env, *token-check]
       INDYKITE_BASE_URL: ${INDYKITE_BASE_URL}
       APP_AGENT_CREDENTIALS_TOKEN: ${APP_AGENT_CREDENTIALS_TOKEN}
       # Signs the short-lived tickets to listen to a track.
@@ -328,7 +337,7 @@ services:
     !!merge <<: *fleet
     command: ["python", "registry_mcp.py"]
     environment:
-      !!merge <<: *data-env
+      !!merge <<: [*data-env, *token-check]
       INDYKITE_BASE_URL: ${INDYKITE_BASE_URL}
       APP_AGENT_CREDENTIALS_TOKEN: ${APP_AGENT_CREDENTIALS_TOKEN}
     volumes: *data
