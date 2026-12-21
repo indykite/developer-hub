@@ -1,0 +1,22 @@
+# Environment and generated secrets
+.env
+.env.*
+!.example.env
+token-service/token-service.yaml
+audit-config.yaml
+
+# The audio is built from the Free Music Archive dataset by tools/build_dataset.py
+media/*
+!media/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

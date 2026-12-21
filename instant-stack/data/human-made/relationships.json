@@ -1,0 +1,1255 @@
+{
+  "relationships": [
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "MEMBER_OF",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "MEMBER_OF",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "MEMBER_OF",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ee8cb9ed562744ff9326"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "MEMBER_OF",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40e7a92e98aebbeafe223"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "MEMBER_OF",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "target": {
+        "type": "Distributor",
+        "external_id": "dist-harbour"
+      },
+      "type": "WORKS_FOR",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ee8cb9ed562744ff9326"
+      },
+      "target": {
+        "type": "Distributor",
+        "external_id": "dist-lumen"
+      },
+      "type": "WORKS_FOR",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-42377"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-42377"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-harbour"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-42377"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-42377"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-42377"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-42377"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-42377"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-95722"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-95722"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-harbour"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-95722"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-lumen"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-95722"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-95722"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-95722"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-95722"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-95722"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-23014"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-23014"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-lumen"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-23014"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-23014"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-23014"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-23014"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-23014"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-62751"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-62751"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-62751"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-62751"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-62751"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-62751"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-126666"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-126666"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-harbour"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-126666"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-126666"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-126666"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-126666"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-126666"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-54033"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-54033"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-24425"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-24425"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-harbour"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-24425"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-24425"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-24425"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-24425"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-24425"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-54159"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-54159"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-harbour"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-54159"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-54159"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-54159"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-54159"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-54159"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-51006"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-51006"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-51006"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-51006"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-51006"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-51006"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-54470"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-54470"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-lumen"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-54470"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-54470"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-54470"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-54470"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-54470"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "revoked"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-20296"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-20296"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-lumen"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-20296"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-20296"
+      },
+      "type": "SIGNED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-20296"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-20296"
+      },
+      "type": "ATTESTS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "ProvenanceRecord",
+        "external_id": "rec-20296"
+      },
+      "target": {
+        "type": "RecordStatus",
+        "external_id": "valid"
+      },
+      "type": "HAS_STATUS",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-23063"
+      },
+      "type": "CREATED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Track",
+        "external_id": "trk-23063"
+      },
+      "target": {
+        "type": "Audience",
+        "external_id": "everyone"
+      },
+      "type": "OPEN_TO",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Distributor",
+        "external_id": "dist-harbour"
+      },
+      "target": {
+        "type": "Track",
+        "external_id": "trk-23063"
+      },
+      "type": "LICENSED",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-check"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-check"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-check"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ee8cb9ed562744ff9326"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-check"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40e7a92e98aebbeafe223"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-check"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Workflow",
+        "external_id": "wf-check"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_FRONT_DESK}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-check"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_FRONT_DESK}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_VERIFIER}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-check"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_VERIFIER}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_REGISTRY}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-check"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-library"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-library"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-library"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ee8cb9ed562744ff9326"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-library"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40e7a92e98aebbeafe223"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-library"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Workflow",
+        "external_id": "wf-library"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_FRONT_DESK}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-library"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_FRONT_DESK}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_CATALOGUE}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-library"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-ingest"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ee8cb9ed562744ff9326"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-ingest"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Workflow",
+        "external_id": "wf-ingest"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_FRONT_DESK}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-ingest"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_FRONT_DESK}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_VERIFIER}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-ingest"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_VERIFIER}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_REGISTRY}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-ingest"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_VERIFIER}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_CATALOGUE}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-ingest"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-sign"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Person",
+        "external_id": "auth0|69c3ec26b8338328f1511c88"
+      },
+      "target": {
+        "type": "Workflow",
+        "external_id": "wf-sign"
+      },
+      "type": "CAN_TRIGGER",
+      "properties": []
+    },
+    {
+      "source": {
+        "type": "Workflow",
+        "external_id": "wf-sign"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_FRONT_DESK}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-sign"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    },
+    {
+      "source": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_FRONT_DESK}"
+      },
+      "target": {
+        "type": "Agent",
+        "external_id": "${AUTH0_SUB_HM_REGISTRY}"
+      },
+      "type": "INVOKES",
+      "properties": [
+        {
+          "type": "workflow_name",
+          "value": "wf-sign"
+        },
+        {
+          "type": "discriminating_property",
+          "value": "workflow_name"
+        }
+      ]
+    }
+  ]
+}

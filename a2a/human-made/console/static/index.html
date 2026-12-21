@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Human-made · proof of human origin for recorded music</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <div>
+        <h1>Human-made</h1>
+        <p>Proof of human origin for recorded music · who may do what is in the graph</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <ul class="health" id="health" aria-label="Health">
+        <li data-key="entry_gateway" title="The gateway in front of the Front Desk agent">entry gateway</li>
+        <li data-key="token_service" title="The IndyKite Token Service">token service</li>
+      </ul>
+      <div class="who" id="who"></div>
+    </div>
+  </header>
+
+  <main class="page">
+    <aside class="side">
+      <section class="card">
+        <h2>Who asks</h2>
+        <p class="hint">Log in as one of the people. Everything you get depends on who you are in the graph.</p>
+        <ul class="people" id="people"></ul>
+      </section>
+      <section class="card">
+        <h2>Tracks</h2>
+        <p class="hint" id="tracksHint">Twelve recordings. The badge says what the graph gives you on each.</p>
+        <ul class="tracks" id="tracks"></ul>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <section class="card hero" id="hero">
+        <div class="cover" id="cover" aria-hidden="true"></div>
+        <div class="hero-text">
+          <p class="kicker" id="heroKicker"></p>
+          <h2 class="title" id="heroTitle">Pick a track</h2>
+          <p class="byline" id="heroByline"></p>
+          <div class="actions" id="actions">
+            <button type="button" data-action="check" title="Check the file against the registry">Check the file</button>
+            <button type="button" data-action="open" title="Open the track: listen to it and see its metadata">Open the track</button>
+            <button type="button" data-action="ingest" title="Verify at ingest and get the evidence pack">Verify at ingest</button>
+            <button type="button" data-action="sign" title="Sign the master as its creator">Sign the master</button>
+          </div>
+          <form class="ask" id="askForm">
+            <label for="prompt">Or ask in your own words. This is what the gateway and the Intent Agent read.</label>
+            <div class="ask-row">
+              <input id="prompt" name="prompt" maxlength="400" autocomplete="off" placeholder="Can I verify the track?">
+              <button type="submit">Ask</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <div class="banner idle" id="banner" role="status" aria-atomic="true">
+        <strong id="headline">Log in, pick a track, and ask.</strong>
+        <span id="reply"></span>
+      </div>
+
+      <div class="two">
+        <section class="card" id="verifyCard">
+          <div class="card-head"><h2>The check</h2><p class="hint">Evidence, never a verdict.</p></div>
+          <div id="verifyBody" class="empty">Check the file to see what the registry knows about it.</div>
+        </section>
+        <section class="card" id="trackCard">
+          <div class="card-head"><h2>The track</h2><p class="hint">What you were given, and what was held back.</p></div>
+          <div id="trackBody" class="empty">Open the track to listen to it and see its metadata.</div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Provenance and rights in the graph</h2>
+          <p class="hint" id="provenanceCaption"></p>
+        </div>
+        <div class="graph-scroll"><svg id="provenanceGraph" role="img" aria-labelledby="provenanceCaption"></svg></div>
+        <ul class="rights" id="rights"></ul>
+        <ul class="legend">
+          <li><i class="dot me"></i>you</li>
+          <li><i class="line good"></i>the path that gives you the track</li>
+          <li><i class="line open"></i>open to everyone: listen and check</li>
+          <li><i class="line none"></i>no grant</li>
+        </ul>
+        <p class="hint" id="graphSource"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>The path of the request</h2>
+          <p class="hint" id="pathCaption">Grey until you ask. Then each gateway and service shows what happened there.</p>
+        </div>
+        <div class="graph-scroll"><svg id="pathGraph" role="img" aria-labelledby="pathCaption"></svg></div>
+        <ol class="hops" id="hops"></ol>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>What the Intent Agent understood</h2>
+          <p class="hint">The entry gateway asks it what your words mean, then compares that with what the Front Desk is for.</p>
+        </div>
+        <div id="intentBody" class="empty">Ask something to see how your words were read.</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Audit records</h2>
+          <p class="hint">Written by the gateways, the Token Service and the Intent Agent, as they happen.</p>
+        </div>
+        <ul class="ledger" id="ledger"><li class="empty">No record yet.</li></ul>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>The mark and the signing are simulated. The music belongs to its artists, credited from the Free Music Archive dataset; the people who "sign" here are characters of the demo.</p>
+  </footer>
+
+  <script src="/static/graphs.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

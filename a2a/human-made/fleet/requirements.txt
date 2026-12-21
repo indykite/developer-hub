@@ -1,0 +1,9 @@
+a2a-sdk[http-server]==1.4.1
+cryptography==50.0.2
+httpx==0.29.0
+httpx2==2.18.1
+# Carries the delegated token from one gateway to the next: https://pypi.org/project/indykite-delegated-token/
+indykite-delegated-token[mcp,a2a]==0.1.0
+mcp==2.3.0
+PyJWT==2.15.1
+uvicorn==0.57.0

@@ -112,6 +112,11 @@ data/
                         # customs, tracking), the admission policy, the two token
                         # introspects and three read queries for the demo's console
                         # (DATASET=delegated-token)
+  human-made/           # a2a/human-made: creators, distributors and a listener, twelve
+                        # tracks with their provenance records, four gateways' Agent nodes,
+                        # four workflows, five policies and the read queries of the console
+                        # and the catalogue
+                        # (DATASET=human-made)
   cib/                  # a2a/cib-sentinel: a corporate and investment banking graph whose
                         # only identities are agents; the subject of every policy is the
                         # autonomous control-room Agent (an Auth0 M2M subject), with the

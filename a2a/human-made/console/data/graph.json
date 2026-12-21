@@ -1,0 +1,326 @@
+{
+  "people": [
+    {
+      "sub": "auth0|69c410bfb501d3a02bd01ea2",
+      "name": "Millicent Contextsworth",
+      "email": "millicent@contextsworth.com",
+      "role": "Music creator",
+      "kind": "creator",
+      "distributor": null
+    },
+    {
+      "sub": "auth0|69c3ec26b8338328f1511c88",
+      "name": "Cookie Malhotra",
+      "email": "cookie@malhotra.com",
+      "role": "Music creator",
+      "kind": "creator",
+      "distributor": null
+    },
+    {
+      "sub": "auth0|69c40d640ba356c7db9f8c8d",
+      "name": "Vivienne Boardroom",
+      "email": "vivienne@boardroom.com",
+      "role": "Ingest lead",
+      "kind": "distributor",
+      "distributor": "dist-harbour"
+    },
+    {
+      "sub": "auth0|69c3ee8cb9ed562744ff9326",
+      "name": "Cornelius Pickleworth",
+      "email": "cornelius@pickleworth.com",
+      "role": "Catalogue manager",
+      "kind": "distributor",
+      "distributor": "dist-lumen"
+    },
+    {
+      "sub": "auth0|69c40e7a92e98aebbeafe223",
+      "name": "Preston Capitalworth",
+      "email": "preston@capitalworth.com",
+      "role": "Listener",
+      "kind": "listener",
+      "distributor": null
+    }
+  ],
+  "distributors": [
+    {
+      "id": "dist-harbour",
+      "name": "Harbour Music Distribution"
+    },
+    {
+      "id": "dist-lumen",
+      "name": "Lumen Digital"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "trk-42377",
+      "title": "Night Owl",
+      "artist": "Broke For Free",
+      "genre": "Electronic",
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "licensed_to": [
+        "dist-harbour"
+      ],
+      "record": "rec-42377"
+    },
+    {
+      "id": "trk-95722",
+      "title": "Adventure, Darling",
+      "artist": "Gillicuddy",
+      "genre": "Instrumental",
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "licensed_to": [
+        "dist-harbour",
+        "dist-lumen"
+      ],
+      "record": "rec-95722"
+    },
+    {
+      "id": "trk-23014",
+      "title": "These Days",
+      "artist": "Robin Grey",
+      "genre": "Folk",
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "licensed_to": [
+        "dist-lumen"
+      ],
+      "record": "rec-23014"
+    },
+    {
+      "id": "trk-62751",
+      "title": "Birthday Cake",
+      "artist": "Jahzzar",
+      "genre": "Pop",
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "licensed_to": [],
+      "record": "rec-62751"
+    },
+    {
+      "id": "trk-126666",
+      "title": "Graceland Cemetery",
+      "artist": "Sleep Out",
+      "genre": "Rock",
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "licensed_to": [
+        "dist-harbour"
+      ],
+      "record": "rec-126666"
+    },
+    {
+      "id": "trk-54033",
+      "title": "Snow Wave",
+      "artist": "alright lover",
+      "genre": "Experimental Pop",
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "licensed_to": [],
+      "record": null
+    },
+    {
+      "id": "trk-24425",
+      "title": "Fater Lee",
+      "artist": "Black Ant",
+      "genre": "Hip-Hop",
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "licensed_to": [
+        "dist-harbour"
+      ],
+      "record": "rec-24425"
+    },
+    {
+      "id": "trk-54159",
+      "title": "11 strANGE Ls",
+      "artist": "Mark Neil",
+      "genre": "Soundtrack",
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "licensed_to": [
+        "dist-harbour"
+      ],
+      "record": "rec-54159"
+    },
+    {
+      "id": "trk-51006",
+      "title": "Quasi Motion",
+      "artist": "Kevin MacLeod",
+      "genre": "International",
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "licensed_to": [],
+      "record": "rec-51006"
+    },
+    {
+      "id": "trk-54470",
+      "title": "Epic Dub",
+      "artist": "DuBoLoGy",
+      "genre": "Reggae - Dub",
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "licensed_to": [
+        "dist-lumen"
+      ],
+      "record": "rec-54470"
+    },
+    {
+      "id": "trk-20296",
+      "title": "Part 3",
+      "artist": "Sikhara",
+      "genre": "Avant-Garde",
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "licensed_to": [
+        "dist-lumen"
+      ],
+      "record": "rec-20296"
+    },
+    {
+      "id": "trk-23063",
+      "title": "poor economic policies",
+      "artist": "adcBicycle",
+      "genre": "Experimental",
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "licensed_to": [
+        "dist-harbour"
+      ],
+      "record": null
+    }
+  ],
+  "records": [
+    {
+      "id": "rec-42377",
+      "track": "trk-42377",
+      "signer": "auth0|69c410bfb501d3a02bd01ea2",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    },
+    {
+      "id": "rec-95722",
+      "track": "trk-95722",
+      "signer": "auth0|69c410bfb501d3a02bd01ea2",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    },
+    {
+      "id": "rec-23014",
+      "track": "trk-23014",
+      "signer": "auth0|69c410bfb501d3a02bd01ea2",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    },
+    {
+      "id": "rec-62751",
+      "track": "trk-62751",
+      "signer": "auth0|69c410bfb501d3a02bd01ea2",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    },
+    {
+      "id": "rec-126666",
+      "track": "trk-126666",
+      "signer": "auth0|69c410bfb501d3a02bd01ea2",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    },
+    {
+      "id": "rec-24425",
+      "track": "trk-24425",
+      "signer": "auth0|69c3ec26b8338328f1511c88",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    },
+    {
+      "id": "rec-54159",
+      "track": "trk-54159",
+      "signer": "auth0|69c3ec26b8338328f1511c88",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    },
+    {
+      "id": "rec-51006",
+      "track": "trk-51006",
+      "signer": "auth0|69c3ec26b8338328f1511c88",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    },
+    {
+      "id": "rec-54470",
+      "track": "trk-54470",
+      "signer": "auth0|69c3ec26b8338328f1511c88",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "revoked"
+    },
+    {
+      "id": "rec-20296",
+      "track": "trk-20296",
+      "signer": "auth0|69c3ec26b8338328f1511c88",
+      "signed_at": "2026-11-18T10:00:00Z",
+      "status": "valid"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wf-check",
+      "name": "Check a file",
+      "paths": [
+        [
+          "front-desk",
+          "verifier",
+          "registry"
+        ]
+      ],
+      "who": [
+        "auth0|69c410bfb501d3a02bd01ea2",
+        "auth0|69c3ec26b8338328f1511c88",
+        "auth0|69c40d640ba356c7db9f8c8d",
+        "auth0|69c3ee8cb9ed562744ff9326",
+        "auth0|69c40e7a92e98aebbeafe223"
+      ]
+    },
+    {
+      "id": "wf-library",
+      "name": "Open a track",
+      "paths": [
+        [
+          "front-desk",
+          "catalogue"
+        ]
+      ],
+      "who": [
+        "auth0|69c410bfb501d3a02bd01ea2",
+        "auth0|69c3ec26b8338328f1511c88",
+        "auth0|69c40d640ba356c7db9f8c8d",
+        "auth0|69c3ee8cb9ed562744ff9326",
+        "auth0|69c40e7a92e98aebbeafe223"
+      ]
+    },
+    {
+      "id": "wf-ingest",
+      "name": "Verify at ingest",
+      "paths": [
+        [
+          "front-desk",
+          "verifier",
+          "registry"
+        ],
+        [
+          "front-desk",
+          "verifier",
+          "catalogue"
+        ]
+      ],
+      "who": [
+        "auth0|69c40d640ba356c7db9f8c8d",
+        "auth0|69c3ee8cb9ed562744ff9326"
+      ]
+    },
+    {
+      "id": "wf-sign",
+      "name": "Sign and grant",
+      "paths": [
+        [
+          "front-desk",
+          "registry"
+        ]
+      ],
+      "who": [
+        "auth0|69c410bfb501d3a02bd01ea2",
+        "auth0|69c3ec26b8338328f1511c88"
+      ]
+    }
+  ]
+}

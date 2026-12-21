@@ -1,0 +1,134 @@
+{
+  "comment": "The tracks of the demo, from the Free Music Archive dataset (fma_small). `creator` is the demo person the track is assigned to: a fiction of the demo, the real artist is kept as attribution. `state` is what a check of the file will find; `licensed_to` are the distributors the creator granted the track to.",
+  "people": {
+    "millicent": {
+      "sub": "auth0|69c410bfb501d3a02bd01ea2",
+      "name": "Millicent Contextsworth",
+      "email": "millicent@contextsworth.com",
+      "title": "Music creator"
+    },
+    "cookie": {
+      "sub": "auth0|69c3ec26b8338328f1511c88",
+      "name": "Cookie Malhotra",
+      "email": "cookie@malhotra.com",
+      "title": "Music creator"
+    },
+    "vivienne": {
+      "sub": "auth0|69c40d640ba356c7db9f8c8d",
+      "name": "Vivienne Boardroom",
+      "email": "vivienne@boardroom.com",
+      "title": "Ingest lead",
+      "works_for": "harbour"
+    },
+    "cornelius": {
+      "sub": "auth0|69c3ee8cb9ed562744ff9326",
+      "name": "Cornelius Pickleworth",
+      "email": "cornelius@pickleworth.com",
+      "title": "Catalogue manager",
+      "works_for": "lumen"
+    },
+    "preston": {
+      "sub": "auth0|69c40e7a92e98aebbeafe223",
+      "name": "Preston Capitalworth",
+      "email": "preston@capitalworth.com",
+      "title": "Listener"
+    }
+  },
+  "distributors": {
+    "harbour": "Harbour Music Distribution",
+    "lumen": "Lumen Digital"
+  },
+  "tracks": [
+    {
+      "fma_id": 42377,
+      "creator": "millicent",
+      "state": "verified",
+      "licensed_to": [
+        "harbour"
+      ]
+    },
+    {
+      "fma_id": 95722,
+      "creator": "millicent",
+      "state": "verified",
+      "licensed_to": [
+        "harbour",
+        "lumen"
+      ]
+    },
+    {
+      "fma_id": 23014,
+      "creator": "millicent",
+      "state": "verified",
+      "licensed_to": [
+        "lumen"
+      ]
+    },
+    {
+      "fma_id": 62751,
+      "creator": "millicent",
+      "state": "verified",
+      "licensed_to": []
+    },
+    {
+      "fma_id": 126666,
+      "creator": "millicent",
+      "state": "changed",
+      "licensed_to": [
+        "harbour"
+      ]
+    },
+    {
+      "fma_id": 54033,
+      "creator": "millicent",
+      "state": "unsigned",
+      "licensed_to": []
+    },
+    {
+      "fma_id": 24425,
+      "creator": "cookie",
+      "state": "verified",
+      "licensed_to": [
+        "harbour"
+      ]
+    },
+    {
+      "fma_id": 54159,
+      "creator": "cookie",
+      "state": "verified",
+      "licensed_to": [
+        "harbour"
+      ]
+    },
+    {
+      "fma_id": 51006,
+      "creator": "cookie",
+      "state": "verified",
+      "licensed_to": []
+    },
+    {
+      "fma_id": 54470,
+      "creator": "cookie",
+      "state": "revoked",
+      "licensed_to": [
+        "lumen"
+      ]
+    },
+    {
+      "fma_id": 20296,
+      "creator": "cookie",
+      "state": "verified",
+      "licensed_to": [
+        "lumen"
+      ]
+    },
+    {
+      "fma_id": 23063,
+      "creator": "cookie",
+      "state": "unsigned",
+      "licensed_to": [
+        "harbour"
+      ]
+    }
+  ]
+}

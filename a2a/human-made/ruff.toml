@@ -1,0 +1,42 @@
+# Inherits the repository-wide rules (select = ALL, line length 120, double
+# quotes); only the test suites relax what pytest-style code cannot satisfy.
+extend = "../../pyproject.toml"
+
+# Keep ruff's import sorting in agreement with the repo's isort hook, which
+# files the fleet's own modules with the third-party imports.
+[lint.isort]
+known-third-party = [
+    "agentkit", "app", "authz", "catalogue_mcp", "catalogue_source", "front_desk", "hops", "library", "local_authz", "marks",
+    "registry_mcp", "rig", "server", "verifier",
+]
+
+[lint.per-file-ignores]
+"console/tests/*" = [
+    "PLR0913", # helpers that build a record take one keyword per field
+    "S101",    # pytest asserts
+    "S105",    # test fixtures carry literal "secrets"
+    "S106",
+    "PLR2004", # expected values in assertions are literals by design
+    "ANN",     # fixtures and test functions stay unannotated
+    "D",       # test names are the documentation
+]
+"fleet/tests/*" = [
+    "S101",    # pytest asserts
+    "PLR2004", # expected status codes and values are literals by design
+    "ANN",     # fixtures and test functions stay unannotated
+    "D",       # test names are the documentation
+]
+"fleet/testing/*" = [
+    "ANN", # the rig's helpers stay unannotated, like the tests they serve
+    "D",   # the module docstring describes the rig
+]
+"auth0_bridge/tests/*" = [
+    "S101",    # pytest asserts
+    "S105",    # test fixtures carry literal "secrets" and token types
+    "S106",
+    "PLR2004", # expected status codes and values are literals by design
+    "ANN",     # fixtures and test functions stay unannotated
+    "ARG",     # autouse fixtures are requested for their side effect, not their value
+    "D",       # test names are the documentation
+    "SLF001",  # tests reset the module's private caches
+]

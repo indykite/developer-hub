@@ -1,0 +1,351 @@
+---
+# human-made: proof of human origin for recorded music, behind the IndyKite
+# Agent Gateway, with the Token Service and the Intent Agent.
+#
+#   console ──A2A SendMessage, Bearer = the person's Auth0 token──▶ iag-front-desk (Agent Gateway)
+#       gateway: validate the token ─▶ Token Service exchange ─▶ whoami ─▶ AuthZEN admission
+#                ─▶ Intent Agent (what does the prompt ask for?) ─▶ forward with X-IK-Token
+#   agent-front-desk ──X-IK-Token──▶ iag-verifier ─▶ agent-verifier ──▶ iag-registry ─▶ registry-mcp
+#                                                                  └──▶ iag-catalogue ─▶ catalogue-mcp
+#   agent-front-desk ──X-IK-Token──▶ iag-catalogue ─▶ catalogue-mcp     (open a track, list)
+#   agent-front-desk ──X-IK-Token──▶ iag-registry ─▶ registry-mcp       (sign a master)
+#   catalogue-mcp, registry-mcp ──may this person do this with this track?──▶ IndyKite platform
+#   every gateway, the Token Service, the Intent Agent: audit records ──▶ console (webhook)
+#
+# Build the images with `make images`. The gateway, the Token Service and the
+# Intent Agent are the published images. The console's host port, 3300, is the
+# one of the sibling demos' consoles: run one of them at a time, or set
+# CONSOLE_PORT.
+
+name: human-made
+
+x-fleet: &fleet
+  image: human-made-fleet:local
+  build:
+    context: ./fleet
+  expose:
+    - "8000"
+
+# The catalogue, the provenance records and the audio, read-only. The audio is
+# built by tools/build_dataset.py and is not in git.
+x-data: &data
+  - ./catalogue:/data/catalogue:ro
+  - ./registry:/data/registry:ro
+  - ./media:/data/media:ro
+
+x-data-env: &data-env
+  TRACKS_FILE: /data/catalogue/tracks.json
+  RECORDS_FILE: /data/registry/records.json
+  MEDIA_DIR: /data/media
+
+x-gateway-depends-on: &gateway-depends-on
+  console:
+    condition: service_healthy
+  token-service:
+    condition: service_healthy
+  auth0-bridge:
+    condition: service_healthy
+
+services:
+  # Web console: Auth0 login (the person's token), the request to the entry
+  # gateway, the player, the graph views, audit webhook + stream.
+  console:
+    image: human-made-console:local
+    build:
+      context: ./console
+    # Loopback by default: the console's own endpoints have no caller
+    # authentication. Set CONSOLE_BIND=0.0.0.0 in .env to present from another device.
+    ports:
+      - "${CONSOLE_BIND:-127.0.0.1}:${CONSOLE_PORT:-3300}:3400"
+    environment:
+      # The container listens on 3400 whatever the host port (CONSOLE_PORT in .env) is.
+      CONSOLE_PORT: 3400
+      LOG_LEVEL: ${CONSOLE_LOG_LEVEL:-INFO}
+      ENTRY_GATEWAY_URL: http://iag-front-desk:9961
+      TOKEN_SERVICE_URL: http://token-service:8102
+      # Where a play ticket is redeemed for the audio: the catalogue itself,
+      # inside the network. The ticket is the permission.
+      CATALOGUE_STREAM_URL: http://catalogue-mcp:8000/stream
+      AUDIT_WEBHOOK_API_KEY: ${AUDIT_WEBHOOK_API_KEY}
+      # The graph views are read from the knowledge graph with the dataset's
+      # read queries and the app agent credential (no person's token).
+      INDYKITE_BASE_URL: ${INDYKITE_BASE_URL}
+      APP_AGENT_CREDENTIALS_TOKEN: ${APP_AGENT_CREDENTIALS_TOKEN}
+      PEOPLE_QUERY_ID: ${PEOPLE_QUERY_ID:-}
+      EMPLOYMENT_QUERY_ID: ${EMPLOYMENT_QUERY_ID:-}
+      CREATIONS_QUERY_ID: ${CREATIONS_QUERY_ID:-}
+      LICENCES_QUERY_ID: ${LICENCES_QUERY_ID:-}
+      RECORDS_QUERY_ID: ${RECORDS_QUERY_ID:-}
+      TRIGGER_EDGES_QUERY_ID: ${TRIGGER_EDGES_QUERY_ID:-}
+      WORKFLOW_PATHS_QUERY_ID: ${WORKFLOW_PATHS_QUERY_ID:-}
+      # The login: the tenant's "Console" application, authorization code + PKCE,
+      # asking for the people's API so the access token is what the gateways take.
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN}
+      CONSOLE_IDP_CLIENT_ID: ${CONSOLE_IDP_CLIENT_ID}
+      CONSOLE_IDP_CLIENT_SECRET: ${CONSOLE_IDP_CLIENT_SECRET}
+      AUTH0_PEOPLE_AUDIENCE: ${AUTH0_PEOPLE_AUDIENCE:-ibac-people}
+      CONSOLE_PUBLIC_URL: ${CONSOLE_PUBLIC_URL:-http://localhost:${CONSOLE_PORT:-3300}}
+      # The gateways' client ids, to show a chain as gateway names: a
+      # delegated token names each gateway by <client_id>@clients.
+      FRONT_DESK_IDP_CLIENT_ID: ${FRONT_DESK_IDP_CLIENT_ID}
+      VERIFIER_IDP_CLIENT_ID: ${VERIFIER_IDP_CLIENT_ID}
+      CATALOGUE_IDP_CLIENT_ID: ${CATALOGUE_IDP_CLIENT_ID}
+      REGISTRY_IDP_CLIENT_ID: ${REGISTRY_IDP_CLIENT_ID}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request, sys;
+          sys.exit(0 if urllib.request.urlopen('http://localhost:3400/api/health/console', timeout=3).status == 200 else 1)
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+
+  # IndyKite Token Service: RFC 8693 exchange + RFC 7662 introspection. Issues
+  # the delegated token each gateway forwards in X-IK-Token, takes that token
+  # as the subject of the next hop's exchange, and writes the intent into it
+  # when the entry gateway sends one. Official image; linux/amd64 only. See
+  # https://hub.docker.com/r/indykite/token-service/tags.
+  token-service:
+    image: ${TOKEN_SERVICE_IMAGE:-indykite/token-service:2.125.0@sha256:a2de723e588898c7f1d8e2287b005478ba86131dd5bd30260c23e26b4393ea3b}
+    platform: linux/amd64
+    # Published for curl-level inspection only, on loopback.
+    ports:
+      - "${TOKEN_SERVICE_BIND:-127.0.0.1}:${TOKEN_SERVICE_HOST_PORT:-8602}:8102"
+    volumes:
+      # Holds the private signing key + client secret - rendered by `make keys`
+      # from token-service.template.yaml, gitignored.
+      - ./token-service/token-service.yaml:/app/.configs/token-service.yaml:ro
+    command: ["--config=/app/.configs/token-service.yaml"]
+    healthcheck:
+      test: ["CMD", "/bin/http_health_probe", "http://localhost:8102/.well-known/openid-configuration"]
+      interval: 10s
+      timeout: 2s
+      start_period: 10s
+      retries: 5
+
+  # In front of Auth0, with two jobs. It is the token endpoint the gateways
+  # get their own tokens from: it forwards the grant to Auth0 and keeps the
+  # issued token until it is about to expire, so a gateway that restarts gets
+  # its token back and Auth0 issues one token per gateway and audience per
+  # token lifetime. And it answers RFC 7662 introspection, which Auth0 does not
+  # publish: the Intent Agent validates its caller this way. The gateways
+  # validate the person's token themselves (iag-base-docker.yaml).
+  auth0-bridge:
+    image: human-made-auth0-bridge:local
+    build:
+      context: ./auth0_bridge
+    expose:
+      - "8090"
+    environment:
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN}
+      AUTH0_DEFAULT_AUDIENCE: ${AUTH0_AGENTS_AUDIENCE:-ibac-agents}
+      BRIDGE_PORT: 8090
+      LOG_LEVEL: ${IAG_LOG_LEVEL:-info}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+
+  # The published Intent Agent (profile "intent"): turns a prompt into what the
+  # person is asking to do, in the vocabulary of the project's policies and
+  # data schema. See https://hub.docker.com/r/indykite/intent-agent/tags.
+  intent-agent:
+    image: ${INTENT_AGENT_IMAGE:-docker.io/indykite/intent-agent:1.1.0@sha256:a9e8271ada04e13f52218046df0c88641274fdf7658bacd50e4c4bda6ee3d71c}
+    profiles: ["intent"]
+    expose:
+      - "6003"
+      - "8001"
+    environment:
+      LOG_LEVEL: ${INTENT_LOG_LEVEL:-INFO}
+      INTENT_PORT: 6003
+      HEALTH_PORT: 8001
+      ADVERTISED_HOST: intent-agent
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      INDYKITE_BASE_URL: ${INDYKITE_BASE_URL}
+      IK_APP_AGENT_KEY: ${APP_AGENT_CREDENTIALS_TOKEN}
+      # RFC 7662 introspection at the auth0-bridge: the Bearer a gateway presents
+      # is its Auth0 client-credentials token for the intent_agent API. The agent
+      # authenticates to the bridge with a Machine-to-Machine client of its own.
+      INTROSPECT_URL: http://auth0-bridge:8090/oauth/introspect
+      INTROSPECT_CLIENT_ID: ${INTENT_INTROSPECT_CLIENT_ID:-}
+      INTROSPECT_CLIENT_SECRET: ${INTENT_INTROSPECT_CLIENT_SECRET:-}
+      EXPECTED_TOKEN_AUDIENCE: intent_agent
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-10.0}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-3.0}
+      VALIDATION_MAX_RETRIES: ${VALIDATION_MAX_RETRIES:-1}
+      CACHE_BACKEND: redis
+      REDIS_URL: redis://redis:6379
+      AUDIT_DELIVERY: webhook
+      AUDIT_HTTP_URL: http://console:3400/audit/webhook
+      AUDIT_HTTP_METHOD: POST
+      AUDIT_HTTP_AUTH_TYPE: api-key
+      AUDIT_HTTP_API_KEY: ${AUDIT_WEBHOOK_API_KEY}
+      AUDIT_HTTP_API_KEY_HEADER: X-API-Key
+      AUDIT_ASYNC: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+      auth0-bridge:
+        condition: service_healthy
+
+  # The Intent Agent's cache of the data schema and the policies.
+  redis:
+    image: redis:8-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    profiles: ["intent"]
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # The fleet: two A2A agents and two MCP servers, each behind its own Agent
+  # Gateway. Every target URL below is a gateway's, never a service's own.
+  # ALLOW_HTTP lets the package send the token over plain HTTP inside this
+  # compose network; it only goes over https otherwise.
+
+  # The entry agent: hands a request to the verifier, the catalogue or the registry.
+  agent-front-desk:
+    !!merge <<: *fleet
+    command: ["python", "front_desk.py"]
+    environment:
+      PUBLIC_URL: http://agent-front-desk:8000
+      VERIFIER_AGENT_URL: http://iag-verifier:9962
+      CATALOGUE_MCP_URL: http://iag-catalogue:9963/mcp
+      REGISTRY_MCP_URL: http://iag-registry:9964/mcp
+      ALLOW_HTTP: "1"
+
+  iag-front-desk:
+    extends:
+      service: iag-base
+      file: iag-base-docker.yaml
+    ports:
+      - "${IAG_BIND:-127.0.0.1}:${IAG_FRONT_DESK_PORT:-9961}:9961"
+    environment:
+      K_SERVICE: iag-front-desk
+      JARVIS_SERVICE_NAME: iag-front-desk
+      JARVIS_SERVICE_PORT: "9961"
+      # The URL callers reach the gateway at: the interface URL of the card it serves.
+      JARVIS_SERVICE_BASE_URL: http://iag-front-desk:9961
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://agent-front-desk:8000
+      # The gateway's Auth0 Machine-to-Machine client; its token sub,
+      # <client_id>@clients, is the Agent node's external_id in the graph.
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: ${FRONT_DESK_IDP_CLIENT_ID}
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: ${FRONT_DESK_IDP_CLIENT_SECRET}
+      # The intent check runs here, where a person's prompt enters. It needs
+      # the Intent Agent (COMPOSE_PROFILES=intent in .env).
+      JARVIS_IBAC_ENABLED: ${IBAC_ENABLED:-false}
+    depends_on:
+      !!merge <<: *gateway-depends-on
+      agent-front-desk:
+        condition: service_healthy
+
+  # Checks a file against the registry; at ingest it also asks the catalogue.
+  agent-verifier:
+    !!merge <<: *fleet
+    command: ["python", "verifier.py"]
+    environment:
+      !!merge <<: *data-env
+      PUBLIC_URL: http://agent-verifier:8000
+      REGISTRY_MCP_URL: http://iag-registry:9964/mcp
+      CATALOGUE_MCP_URL: http://iag-catalogue:9963/mcp
+      ALLOW_HTTP: "1"
+    volumes: *data
+
+  iag-verifier:
+    extends:
+      service: iag-base
+      file: iag-base-docker.yaml
+    ports:
+      - "${IAG_BIND:-127.0.0.1}:${IAG_VERIFIER_PORT:-9962}:9962"
+    environment:
+      K_SERVICE: iag-verifier
+      JARVIS_SERVICE_NAME: iag-verifier
+      JARVIS_SERVICE_PORT: "9962"
+      JARVIS_SERVICE_BASE_URL: http://iag-verifier:9962
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://agent-verifier:8000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: ${VERIFIER_IDP_CLIENT_ID}
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: ${VERIFIER_IDP_CLIENT_SECRET}
+    depends_on:
+      !!merge <<: *gateway-depends-on
+      agent-verifier:
+        condition: service_healthy
+
+  # Metadata and audio. Asks the platform what the person may have.
+  catalogue-mcp:
+    !!merge <<: *fleet
+    command: ["python", "catalogue_mcp.py"]
+    environment:
+      !!merge <<: *data-env
+      INDYKITE_BASE_URL: ${INDYKITE_BASE_URL}
+      APP_AGENT_CREDENTIALS_TOKEN: ${APP_AGENT_CREDENTIALS_TOKEN}
+      # Signs the short-lived tickets to listen to a track.
+      STREAM_TICKET_KEY: ${STREAM_TICKET_KEY}
+      # The metadata is read from the Track nodes of the graph with these
+      # knowledge queries. Without them the catalogue reads the file it is
+      # shipped with, and says so in its answers.
+      TRACKS_QUERY_ID: ${TRACKS_QUERY_ID:-}
+      TRACK_PRIVATE_QUERY_ID: ${TRACK_PRIVATE_QUERY_ID:-}
+      LICENCES_QUERY_ID: ${LICENCES_QUERY_ID:-}
+    volumes: *data
+
+  iag-catalogue:
+    extends:
+      service: iag-base
+      file: iag-base-docker.yaml
+    ports:
+      - "${IAG_BIND:-127.0.0.1}:${IAG_CATALOGUE_PORT:-9963}:9963"
+    environment:
+      K_SERVICE: iag-catalogue
+      JARVIS_SERVICE_NAME: iag-catalogue
+      JARVIS_SERVICE_PORT: "9963"
+      JARVIS_PROTECTED_AGENT_PROTOCOL: mcp
+      # The resource the gateway names in its OAuth protected resource
+      # metadata: the MCP endpoint, as the agents are configured with it.
+      JARVIS_SERVICE_BASE_URL: http://iag-catalogue:9963/mcp
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://catalogue-mcp:8000/mcp
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: ${CATALOGUE_IDP_CLIENT_ID}
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: ${CATALOGUE_IDP_CLIENT_SECRET}
+    depends_on:
+      !!merge <<: *gateway-depends-on
+      catalogue-mcp:
+        condition: service_healthy
+
+  # The provenance records. Anyone may read one; only the creator may sign.
+  registry-mcp:
+    !!merge <<: *fleet
+    command: ["python", "registry_mcp.py"]
+    environment:
+      !!merge <<: *data-env
+      INDYKITE_BASE_URL: ${INDYKITE_BASE_URL}
+      APP_AGENT_CREDENTIALS_TOKEN: ${APP_AGENT_CREDENTIALS_TOKEN}
+    volumes: *data
+
+  iag-registry:
+    extends:
+      service: iag-base
+      file: iag-base-docker.yaml
+    ports:
+      - "${IAG_BIND:-127.0.0.1}:${IAG_REGISTRY_PORT:-9964}:9964"
+    environment:
+      K_SERVICE: iag-registry
+      JARVIS_SERVICE_NAME: iag-registry
+      JARVIS_SERVICE_PORT: "9964"
+      JARVIS_PROTECTED_AGENT_PROTOCOL: mcp
+      JARVIS_SERVICE_BASE_URL: http://iag-registry:9964/mcp
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://registry-mcp:8000/mcp
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: ${REGISTRY_IDP_CLIENT_ID}
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: ${REGISTRY_IDP_CLIENT_SECRET}
+    depends_on:
+      !!merge <<: *gateway-depends-on
+      registry-mcp:
+        condition: service_healthy

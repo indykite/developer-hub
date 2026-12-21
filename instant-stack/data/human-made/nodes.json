@@ -1,0 +1,1172 @@
+{
+  "nodes": [
+    {
+      "external_id": "auth0|69c410bfb501d3a02bd01ea2",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Millicent Contextsworth"
+        },
+        {
+          "type": "email",
+          "value": "millicent@contextsworth.com"
+        },
+        {
+          "type": "title",
+          "value": "Music creator"
+        }
+      ]
+    },
+    {
+      "external_id": "auth0|69c3ec26b8338328f1511c88",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Cookie Malhotra"
+        },
+        {
+          "type": "email",
+          "value": "cookie@malhotra.com"
+        },
+        {
+          "type": "title",
+          "value": "Music creator"
+        }
+      ]
+    },
+    {
+      "external_id": "auth0|69c40d640ba356c7db9f8c8d",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Vivienne Boardroom"
+        },
+        {
+          "type": "email",
+          "value": "vivienne@boardroom.com"
+        },
+        {
+          "type": "title",
+          "value": "Ingest lead"
+        }
+      ]
+    },
+    {
+      "external_id": "auth0|69c3ee8cb9ed562744ff9326",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Cornelius Pickleworth"
+        },
+        {
+          "type": "email",
+          "value": "cornelius@pickleworth.com"
+        },
+        {
+          "type": "title",
+          "value": "Catalogue manager"
+        }
+      ]
+    },
+    {
+      "external_id": "auth0|69c40e7a92e98aebbeafe223",
+      "type": "Person",
+      "is_identity": true,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Preston Capitalworth"
+        },
+        {
+          "type": "email",
+          "value": "preston@capitalworth.com"
+        },
+        {
+          "type": "title",
+          "value": "Listener"
+        }
+      ]
+    },
+    {
+      "external_id": "dist-harbour",
+      "type": "Distributor",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Harbour Music Distribution"
+        }
+      ]
+    },
+    {
+      "external_id": "dist-lumen",
+      "type": "Distributor",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Lumen Digital"
+        }
+      ]
+    },
+    {
+      "external_id": "everyone",
+      "type": "Audience",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Everyone"
+        }
+      ]
+    },
+    {
+      "external_id": "valid",
+      "type": "RecordStatus",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "valid"
+        }
+      ]
+    },
+    {
+      "external_id": "revoked",
+      "type": "RecordStatus",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "revoked"
+        }
+      ]
+    },
+    {
+      "external_id": "${AUTH0_SUB_HM_FRONT_DESK}",
+      "type": "Agent",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Front Desk agent"
+        },
+        {
+          "type": "description",
+          "value": "The entry agent, behind iag-front-desk."
+        }
+      ]
+    },
+    {
+      "external_id": "${AUTH0_SUB_HM_VERIFIER}",
+      "type": "Agent",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Verifier agent"
+        },
+        {
+          "type": "description",
+          "value": "Checks a file against the registry, behind iag-verifier."
+        }
+      ]
+    },
+    {
+      "external_id": "${AUTH0_SUB_HM_CATALOGUE}",
+      "type": "Agent",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Catalogue MCP server"
+        },
+        {
+          "type": "description",
+          "value": "Metadata and audio, behind iag-catalogue."
+        }
+      ]
+    },
+    {
+      "external_id": "${AUTH0_SUB_HM_REGISTRY}",
+      "type": "Agent",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Registry MCP server"
+        },
+        {
+          "type": "description",
+          "value": "Provenance records, behind iag-registry."
+        }
+      ]
+    },
+    {
+      "external_id": "wf-check",
+      "type": "Workflow",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Check a file"
+        }
+      ]
+    },
+    {
+      "external_id": "wf-library",
+      "type": "Workflow",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Open a track"
+        }
+      ]
+    },
+    {
+      "external_id": "wf-ingest",
+      "type": "Workflow",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Verify at ingest"
+        }
+      ]
+    },
+    {
+      "external_id": "wf-sign",
+      "type": "Workflow",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "name",
+          "value": "Sign and grant"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-42377",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Night Owl"
+        },
+        {
+          "type": "artist",
+          "value": "Broke For Free"
+        },
+        {
+          "type": "album",
+          "value": "Directionless EP"
+        },
+        {
+          "type": "genre",
+          "value": "Electronic"
+        },
+        {
+          "type": "duration",
+          "value": "03:14"
+        },
+        {
+          "type": "released",
+          "value": "1/18/2011"
+        },
+        {
+          "type": "licence",
+          "value": "Creative Commons Attribution"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by/3.0/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/Broke_For_Free/Directionless_EP/Broke_For_Free_-_Directionless_EP_-_01_Night_Owl"
+        },
+        {
+          "type": "listens",
+          "value": 543252
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00001"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 100%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "millicent@contextsworth.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-42377",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-95722",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Adventure, Darling"
+        },
+        {
+          "type": "artist",
+          "value": "Gillicuddy"
+        },
+        {
+          "type": "album",
+          "value": "...Plays Guitar Again"
+        },
+        {
+          "type": "genre",
+          "value": "Instrumental"
+        },
+        {
+          "type": "duration",
+          "value": "02:02"
+        },
+        {
+          "type": "released",
+          "value": "12/07/2013"
+        },
+        {
+          "type": "licence",
+          "value": "Attribution-Noncommercial 3.0 Germany"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by-nc/3.0/de/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/gillicuddy/Plays_Guitar_Again/01-adventure-darling"
+        },
+        {
+          "type": "listens",
+          "value": 177368
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00002"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 80% / producer 20%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "millicent@contextsworth.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-95722",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-23014",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "These Days"
+        },
+        {
+          "type": "artist",
+          "value": "Robin Grey"
+        },
+        {
+          "type": "album",
+          "value": "Only The Missle"
+        },
+        {
+          "type": "genre",
+          "value": "Folk"
+        },
+        {
+          "type": "duration",
+          "value": "03:54"
+        },
+        {
+          "type": "released",
+          "value": "1/04/2010"
+        },
+        {
+          "type": "licence",
+          "value": "Attribution-NonCommercial-NoDerivatives (aka Music Sharing) 3.0 International"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by-nc-nd/3.0/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/Robin_Grey/Only_The_Missle/These_Days"
+        },
+        {
+          "type": "listens",
+          "value": 42250
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00003"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 100%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "millicent@contextsworth.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-23014",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-62751",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Birthday Cake"
+        },
+        {
+          "type": "artist",
+          "value": "Jahzzar"
+        },
+        {
+          "type": "album",
+          "value": "Wake Up"
+        },
+        {
+          "type": "genre",
+          "value": "Pop"
+        },
+        {
+          "type": "duration",
+          "value": "05:11"
+        },
+        {
+          "type": "released",
+          "value": "3/26/2012"
+        },
+        {
+          "type": "licence",
+          "value": "Attribution-ShareAlike 3.0 International"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by-sa/3.0/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/Jahzzar/Wake_Up_Excerpt/Birthday_Cake"
+        },
+        {
+          "type": "listens",
+          "value": 58062
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00004"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 80% / producer 20%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "millicent@contextsworth.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-62751",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-126666",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Graceland Cemetery"
+        },
+        {
+          "type": "artist",
+          "value": "Sleep Out"
+        },
+        {
+          "type": "album",
+          "value": "Not Even Dust"
+        },
+        {
+          "type": "genre",
+          "value": "Rock"
+        },
+        {
+          "type": "duration",
+          "value": "03:28"
+        },
+        {
+          "type": "released",
+          "value": "10/22/2015"
+        },
+        {
+          "type": "licence",
+          "value": "Attribution-NonCommercial 3.0 International"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by-nc/3.0/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/Sleep_Out/Not_Even_Dust/Graceland_Cemetery"
+        },
+        {
+          "type": "listens",
+          "value": 50421
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00005"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 100%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "millicent@contextsworth.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-126666",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-54033",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Snow Wave"
+        },
+        {
+          "type": "artist",
+          "value": "alright lover"
+        },
+        {
+          "type": "album",
+          "value": "Dissembler"
+        },
+        {
+          "type": "genre",
+          "value": "Experimental Pop"
+        },
+        {
+          "type": "duration",
+          "value": "03:29"
+        },
+        {
+          "type": "released",
+          "value": "9/21/2011"
+        },
+        {
+          "type": "licence",
+          "value": "Attribution-Noncommercial-Share Alike 2.0 UK: England"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by-nc-sa/2.0/uk/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/alright_lover/Dissembler/04_Snow_Wave"
+        },
+        {
+          "type": "listens",
+          "value": 79940
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00006"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 80% / producer 20%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "millicent@contextsworth.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "trk-24425",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Fater Lee"
+        },
+        {
+          "type": "artist",
+          "value": "Black Ant"
+        },
+        {
+          "type": "album",
+          "value": "Free Beats Sel. 3"
+        },
+        {
+          "type": "genre",
+          "value": "Hip-Hop"
+        },
+        {
+          "type": "duration",
+          "value": "02:23"
+        },
+        {
+          "type": "released",
+          "value": "1/25/2010"
+        },
+        {
+          "type": "licence",
+          "value": "Creative Commons Attribution"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by/3.0/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/Black_Ant/Free_Beats_Sel_3/Fater_Lee"
+        },
+        {
+          "type": "listens",
+          "value": 433992
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00007"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 100%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "cookie@malhotra.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-24425",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-54159",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "11 strANGE Ls"
+        },
+        {
+          "type": "artist",
+          "value": "Mark Neil"
+        },
+        {
+          "type": "album",
+          "value": "Blue"
+        },
+        {
+          "type": "genre",
+          "value": "Soundtrack"
+        },
+        {
+          "type": "duration",
+          "value": "02:37"
+        },
+        {
+          "type": "released",
+          "value": "9/24/2011"
+        },
+        {
+          "type": "licence",
+          "value": "Attribution-Noncommercial-Share Alike 3.0 United States"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by-nc-sa/3.0/us/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/Mark_Neil/Blue/11_strANGE_Ls"
+        },
+        {
+          "type": "listens",
+          "value": 294602
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00008"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 80% / producer 20%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "cookie@malhotra.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-54159",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-51006",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Quasi Motion"
+        },
+        {
+          "type": "artist",
+          "value": "Kevin MacLeod"
+        },
+        {
+          "type": "album",
+          "value": "Global Sampler"
+        },
+        {
+          "type": "genre",
+          "value": "International"
+        },
+        {
+          "type": "duration",
+          "value": "02:31"
+        },
+        {
+          "type": "released",
+          "value": "7/15/2011"
+        },
+        {
+          "type": "licence",
+          "value": "Creative Commons Attribution"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by/3.0/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/Kevin_MacLeod/Global_Sampler/Quasi_Motion"
+        },
+        {
+          "type": "listens",
+          "value": 45856
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00009"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 100%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "cookie@malhotra.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-51006",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-54470",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Epic Dub"
+        },
+        {
+          "type": "artist",
+          "value": "DuBoLoGy"
+        },
+        {
+          "type": "album",
+          "value": "Dub Lab"
+        },
+        {
+          "type": "genre",
+          "value": "Reggae - Dub"
+        },
+        {
+          "type": "duration",
+          "value": "03:05"
+        },
+        {
+          "type": "released",
+          "value": "10/04/2011"
+        },
+        {
+          "type": "licence",
+          "value": "Creative Commons Attribution"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by/3.0/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/DuBoLoGy/Dub_Lab/7_-_DuBoLoGy_-_Epic_Dub"
+        },
+        {
+          "type": "listens",
+          "value": 8071
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00010"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 80% / producer 20%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "cookie@malhotra.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-54470",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-20296",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "Part 3"
+        },
+        {
+          "type": "artist",
+          "value": "Sikhara"
+        },
+        {
+          "type": "album",
+          "value": "Sikhara Live on KBOO's Sounds Unsound"
+        },
+        {
+          "type": "genre",
+          "value": "Avant-Garde"
+        },
+        {
+          "type": "duration",
+          "value": "04:27"
+        },
+        {
+          "type": "released",
+          "value": "10/30/2009"
+        },
+        {
+          "type": "licence",
+          "value": "Attribution-Noncommercial-Share Alike 3.0 United States"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by-nc-sa/3.0/us/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/Sikhara/Sikhara_Live_on_KBOOs_Sounds_Unsound/Part_3_1125"
+        },
+        {
+          "type": "listens",
+          "value": 68678
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00011"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 100%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "cookie@malhotra.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    },
+    {
+      "external_id": "rec-20296",
+      "type": "ProvenanceRecord",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "signed_at",
+          "value": "2026-11-18T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "external_id": "trk-23063",
+      "type": "Track",
+      "is_identity": false,
+      "properties": [
+        {
+          "type": "title",
+          "value": "poor economic policies"
+        },
+        {
+          "type": "artist",
+          "value": "adcBicycle"
+        },
+        {
+          "type": "album",
+          "value": "EP"
+        },
+        {
+          "type": "genre",
+          "value": "Experimental"
+        },
+        {
+          "type": "duration",
+          "value": "03:19"
+        },
+        {
+          "type": "released",
+          "value": "1/06/2010"
+        },
+        {
+          "type": "licence",
+          "value": "Attribution-NonCommercial-NoDerivatives (aka Music Sharing) 3.0 International"
+        },
+        {
+          "type": "licence_url",
+          "value": "http://creativecommons.org/licenses/by-nc-nd/3.0/"
+        },
+        {
+          "type": "source_url",
+          "value": "http://freemusicarchive.org/music/adcBicycle/EP_1562/kpu094-02-acdbicycle-poor-economic-policies"
+        },
+        {
+          "type": "listens",
+          "value": 23902
+        },
+        {
+          "type": "isrc_demo",
+          "value": "ZZ-HMD-26-00012"
+        },
+        {
+          "type": "master_format",
+          "value": "MP3 clip, 30 seconds (the dataset's excerpt)"
+        },
+        {
+          "type": "royalty_split",
+          "value": "creator 80% / producer 20%"
+        },
+        {
+          "type": "rights_contact",
+          "value": "cookie@malhotra.com"
+        },
+        {
+          "type": "session_notes",
+          "value": "Bounced from the final mix; no generated stems."
+        }
+      ]
+    }
+  ]
+}
