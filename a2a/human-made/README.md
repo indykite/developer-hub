@@ -304,7 +304,9 @@ fleet's need `media/` built.
   and nobody's identity was verified.
 - **Signing is kept in memory.** A record signed on the page is lost when the
   registry restarts, the file on disk is not re-marked, and the graph is not
-  updated: the new record is found by the file's fingerprint.
+  updated: the new record is found by the file's fingerprint. A file that
+  already carries a mark is not signed again: the track whose record was
+  withdrawn needs a new master.
 - **Granting a track to a distributor is not built.** Grants are what the
   dataset says.
 - **The clips are 30 seconds long,** as the dataset ships them.

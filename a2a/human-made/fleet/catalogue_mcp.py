@@ -120,7 +120,7 @@ async def get_track(track: str) -> str:
         return hops.refusal(NAME, KIND, authz.VIEW_PUBLIC_RECORD, track)
     can = await authz.decide(State.authorizer, person, track, [authz.VIEW_METADATA, authz.LISTEN, authz.GET_EVIDENCE])
     # The private metadata is read only for a person the platform allowed: nothing is fetched to be thrown away.
-    private = (await State.catalogue.private(track))[0] if can[authz.VIEW_METADATA] else None
+    private, private_source = await State.catalogue.private(track) if can[authz.VIEW_METADATA] else (None, None)
     result = {
         "track": public(found),
         "file": found["file"],
@@ -130,6 +130,8 @@ async def get_track(track: str) -> str:
         "withheld": [] if private else sorted(PRIVATE_NAMES),
         "ticket": ticket(found["file"]) if can[authz.LISTEN] else None,
         "source": source,
+        # The private metadata is read on its own, so it says on its own where it came from.
+        "private_source": private_source,
     }
     return hops.answer(NAME, KIND, result)
 
@@ -145,12 +147,14 @@ async def get_evidence(file: str) -> str:
     if not await State.authorizer.allowed(hops.person(), authz.GET_EVIDENCE, found["id"]):
         return hops.refusal(NAME, KIND, authz.GET_EVIDENCE, found["id"])
     audio, mark_id = marks.split(data)
+    private, private_source = await State.catalogue.private(found["id"])
     result = {
         "known": True,
         "track": public(found),
-        "private": (await State.catalogue.private(found["id"]))[0],
+        "private": private,
         "file": {"name": file, "bytes": len(data), "fingerprint": marks.fingerprint(audio), "mark": mark_id},
         "source": source,
+        "private_source": private_source,
     }
     return hops.answer(NAME, KIND, result)
 

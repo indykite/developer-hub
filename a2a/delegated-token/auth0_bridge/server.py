@@ -105,6 +105,7 @@ def _signing_key_for(jwt_text: str):
 
 
 def _basic_credentials(request: Request) -> tuple[str, str] | None:
+    """Read the client id and secret from an HTTP Basic header, or None when there is none to read."""
     header = request.headers.get("authorization", "")
     if not header.lower().startswith("basic "):
         return None
@@ -117,6 +118,7 @@ def _basic_credentials(request: Request) -> tuple[str, str] | None:
 
 
 def _caller_credentials(request: Request, form: dict[str, str]) -> tuple[str, str] | None:
+    """Read the caller's client id and secret: from the Basic header, otherwise from the form."""
     creds = _basic_credentials(request)
     if creds is None and form.get("client_id") and form.get("client_secret"):
         creds = (form["client_id"], form["client_secret"])
@@ -220,6 +222,7 @@ async def _caller_is_tenant_client(client_id: str, secret: str) -> bool:
 
 
 def _unauthorized(description: str) -> Response:
+    """Answer 401 invalid_client with a Basic challenge."""
     return JSONResponse(
         {"error": "invalid_client", "error_description": description},
         status_code=401,
@@ -228,6 +231,7 @@ def _unauthorized(description: str) -> Response:
 
 
 def _inactive(reason: str, caller: str) -> JSONResponse:
+    """Answer that the token is not active, and log why."""
     log.info("introspect caller=%s active=false reason=%s", caller, reason)
     return JSONResponse({"active": False}, headers={"Cache-Control": "no-store"})
 

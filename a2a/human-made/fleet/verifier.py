@@ -61,6 +61,7 @@ def verifier(config: Config) -> agentkit.Agent:
     registry = ExtensionRegistry(allow_http=config.allow_http)
 
     async def handle(request: dict[str, Any], _: str) -> agentkit.Handled:
+        """Check one file: read its mark, ask the registry for the record, and compare."""
         file = str(request.get("file") or "")
         data = config.library.read(file)
         if data is None:

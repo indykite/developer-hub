@@ -3,6 +3,7 @@
 
 import uuid
 
+import front_desk
 import httpx
 import marks
 import pytest
@@ -192,3 +193,46 @@ def test_the_cards_publish_what_each_skill_is_for(fleet):
     assert mapped["check-file"] == ["CAN_VERIFY", "CAN_VIEW_PUBLIC_RECORD"]
     assert mapped["sign-master"] == ["CAN_SIGN", "CAN_GRANT"]
     assert card["skills"][0]["x-coaz-mappings"][0]["resource"] == [{"type": "Track"}]
+
+
+@pytest.mark.parametrize(
+    ("text", "action"),
+    [
+        ("Who signed this recording?", "check"),
+        ("Who signed the track trk-42377?", "check"),
+        ("Is this file a verified recording?", "check"),
+        ("Can I listen to the track trk-42377?", "open"),
+        ("Show me the metadata of the track trk-42377.", "open"),
+        ("Can I get the evidence for the track trk-42377?", "ingest"),
+        ("Can I sign the track trk-54033?", "sign"),
+        ("Please design a cover", "open"),
+        ("List the catalogue", "list"),
+        ("Which tracks can I view the metadata of?", "list"),
+    ],
+)
+def test_the_words_of_a_request_are_read_as_whole_words(text, action):
+    """A question about a signature is a check, and "listen" is not "list"."""
+    assert front_desk.action_of({}, text) == action
+
+
+def test_a_named_action_wins_over_the_words():
+    """The action a request names is taken, whatever its words say."""
+    assert front_desk.action_of({"action": "open"}, "sign this") == "open"
+
+
+def test_a_file_whose_record_was_revoked_is_not_signed_again(fleet):
+    """A file that names a revoked record is refused, and a check keeps finding that record."""
+    _, text, result, _ = ask(fleet, "cookie", action="sign", track=REVOKED)
+    assert result["signed"] is False
+    assert "needs a new master" in text
+    assert result["record"]["status"] == "revoked"
+    _, _, checked, _ = ask(fleet, "preston", action="check", file=f"{REVOKED}.mp3")
+    assert checked["outcome"] == marks.NOT_TRUSTED
+
+
+def test_an_opened_track_says_where_each_part_of_its_metadata_came_from(fleet):
+    """The private metadata names its own source, and none when it was withheld."""
+    _, _, own, _ = ask(fleet, "millicent", action="open", track=VERIFIED)
+    assert (own["source"], own["private_source"]) == ("file", "file")
+    _, _, other, _ = ask(fleet, "preston", action="open", track=VERIFIED)
+    assert (other["private"], other["private_source"]) == (None, None)

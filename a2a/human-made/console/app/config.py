@@ -18,6 +18,8 @@ _APP_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
+    """The console's settings, read from the environment and validated at startup."""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore",
@@ -75,6 +77,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _public_url_follows_the_port(self) -> Settings:
+        """Default the public URL to localhost on the console's port."""
         if self.console_public_url is None:
             self.console_public_url = HttpUrl(f"http://localhost:{self.console_port}")
         return self
@@ -82,6 +85,7 @@ class Settings(BaseSettings):
     @field_validator("audit_webhook_api_key", "console_idp_client_secret")
     @classmethod
     def _not_blank(cls, value: SecretStr) -> SecretStr:
+        """Refuse a secret that is empty or only spaces."""
         if not value.get_secret_value().strip():
             msg = "must not be blank"
             raise ValueError(msg)

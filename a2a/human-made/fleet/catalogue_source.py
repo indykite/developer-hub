@@ -117,6 +117,7 @@ class Catalogue:
         )
 
     async def _execute(self, name: str, params: dict[str, Any]) -> Rows:
+        """Run one of the knowledge queries as the application and return its rows."""
         async with httpx.AsyncClient(timeout=20.0, transport=self.transport) as client:
             response = await client.post(
                 f"{self.base_url.rstrip('/')}/contx-iq/v1/execute",
@@ -128,6 +129,7 @@ class Catalogue:
             return data if isinstance(data, list) else []
 
     def _from_file(self) -> tuple[dict[str, dict[str, Any]], str]:
+        """Return the tracks of the shipped file."""
         return self.library.tracks(), FILE
 
     async def tracks(self) -> tuple[dict[str, dict[str, Any]], str]:

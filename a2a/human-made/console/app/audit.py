@@ -3,7 +3,8 @@
 
 Records are kept in a bounded ring (newest last) and pushed to every open
 server-sent-events stream. A request is matched to its records by their
-position in the ring: everything published after the request was sent.
+position in the ring: everything published after the request was sent. The
+console sends one request at a time, so the records of two never mix.
 """
 
 from __future__ import annotations

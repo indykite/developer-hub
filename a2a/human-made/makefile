@@ -15,7 +15,7 @@ FMA_METADATA ?= $(HOME)/Downloads/fma_metadata
 # The audio is not in git: this marks the twelve tracks from the dataset with
 # the records already in registry/records.json.
 media:
-	uvx --with cryptography python tools/build_dataset.py \
+	uv run --no-project --with cryptography python tools/build_dataset.py \
 		--fma-small "$(FMA_SMALL)" --fma-metadata "$(FMA_METADATA)" --media-only
 
 # The fleet is one image for four containers.

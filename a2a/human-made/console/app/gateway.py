@@ -45,6 +45,7 @@ def build_body(*, text: str, request: dict[str, Any], message_id: str) -> dict[s
 
 
 def _error_text(envelope: object, body: str) -> str:
+    """Read the reason out of an error answer, whatever shape it has."""
     if isinstance(envelope, dict):
         error = envelope.get("error")
         if isinstance(error, dict):
