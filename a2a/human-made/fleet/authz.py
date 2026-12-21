@@ -32,13 +32,24 @@ class Authorizer(Protocol):
 
 
 class PlatformAuthorizer:
-    """Asks the IndyKite platform, as the application, for each decision."""
+    """Asks the IndyKite platform, as the application, for each decision.
 
-    def __init__(self, base_url: str, credential: str, timeout: float = 15.0) -> None:
+    Every question goes over one kept connection pool, and at most `concurrency` are in flight at a time.
+    """
+
+    def __init__(
+        self,
+        base_url: str,
+        credential: str,
+        timeout: float = 15.0,
+        concurrency: int = 8,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
         """Keep where the platform is and the app agent credential the questions are asked with."""
         self._url = f"{base_url.rstrip('/')}/access/v1/evaluation"
         self._headers = {"Content-Type": "application/json", "X-IK-ClientKey": credential}
-        self._timeout = timeout
+        self._client = httpx.AsyncClient(timeout=timeout, transport=transport)
+        self._in_flight = asyncio.Semaphore(concurrency)
 
     async def allowed(self, person: str, action: str, track: str) -> bool:
         """Ask the platform; anything but a clear yes is a no."""
@@ -50,10 +61,10 @@ class PlatformAuthorizer:
             "resource": {"type": "Track", "id": track},
         }
         try:
-            async with httpx.AsyncClient(timeout=self._timeout) as client:
-                response = await client.post(self._url, headers=self._headers, json=body)
-                response.raise_for_status()
-                return response.json().get("decision") is True
+            async with self._in_flight:
+                response = await self._client.post(self._url, headers=self._headers, json=body)
+            response.raise_for_status()
+            return response.json().get("decision") is True
         except (httpx.HTTPError, ValueError):
             return False
 

@@ -84,6 +84,9 @@ services:
       CONSOLE_IDP_CLIENT_ID: ${CONSOLE_IDP_CLIENT_ID}
       CONSOLE_IDP_CLIENT_SECRET: ${CONSOLE_IDP_CLIENT_SECRET}
       AUTH0_PEOPLE_AUDIENCE: ${AUTH0_PEOPLE_AUDIENCE:-ibac-people}
+      # Read by `make keys` only, which runs in this service: the audience of
+      # the gateways' own tokens, written into the Token Service config.
+      AUTH0_AGENTS_AUDIENCE: ${AUTH0_AGENTS_AUDIENCE:-ibac-agents}
       CONSOLE_PUBLIC_URL: ${CONSOLE_PUBLIC_URL:-http://localhost:${CONSOLE_PORT:-3300}}
       # The gateways' client ids, to show a chain as gateway names: a
       # delegated token names each gateway by <client_id>@clients.

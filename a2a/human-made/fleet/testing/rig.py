@@ -53,9 +53,9 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
-def mint(sub: str, gateway: str, previous: dict[str, Any] | None) -> str:
-    """A delegated token for `sub` whose newest actor is `gateway`."""
-    act: dict[str, Any] = {"sub": gateway}
+def mint(sub: str, actor: str, previous: dict[str, Any] | None) -> str:
+    """A delegated token for `sub` whose newest actor is the gateway `actor`."""
+    act: dict[str, Any] = {"sub": actor}
     if previous:
         act["act"] = previous
     claims = {"sub": sub, "iss": "rig", "aud": "rig-agents", "exp": int(time.time()) + 300, "act": act}
