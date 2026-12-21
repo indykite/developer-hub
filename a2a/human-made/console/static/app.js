@@ -270,6 +270,7 @@ function renderVerify(result) {
           ...Object.entries(result.evidence.private).map(([key, value]) => [PRIVATE_LABELS[key] || key, show(value)]),
         ]),
       );
+      body.append(el("p", "hint", origin("Private metadata", result.evidence.private_source)));
     } else {
       // Two different refusals: the gateway did not admit the call, or the catalogue asked the platform and got a no.
       const stopped = (state.last?.steps || []).find((step) => step.to === "catalogue" && step.outcome !== "delivered");
@@ -287,6 +288,13 @@ function renderVerify(result) {
   doesNot.append(el("b", "", "What it does not say"), document.createTextNode("Who owns it, or who may release it. That is in the graph."));
   says.append(does, doesNot);
   body.append(says);
+}
+
+// Where a part of the metadata was read from; the catalogue says so for each part it read.
+function origin(what, source) {
+  return source === "graph"
+    ? `${what} read from the Track node in the knowledge graph.`
+    : `${what} read from the catalogue's own file: the graph could not be read.`;
 }
 
 function show(value) {
@@ -325,17 +333,14 @@ function renderTrack(result) {
       ["Licence", item.licence],
     ]),
   );
+  body.append(el("p", "hint", origin("Public metadata", result.source)));
   body.append(el("h3", "sub", "Private metadata"));
-  const origin =
-    result.source === "graph"
-      ? "Metadata read from the Track node in the knowledge graph."
-      : "Metadata read from the catalogue's own file: the graph could not be read.";
   if (result.private) {
     body.append(facts(Object.entries(result.private).map(([key, value]) => [PRIVATE_LABELS[key] || key, show(value)])));
+    body.append(el("p", "hint", origin("Private metadata", result.private_source)));
   } else {
     body.append(facts((result.withheld || []).map((key) => [PRIVATE_LABELS[key] || key, "not for you", "locked"])));
   }
-  body.append(el("p", "hint", origin));
 }
 
 function renderIntent(data) {

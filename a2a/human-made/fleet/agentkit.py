@@ -118,6 +118,7 @@ def card_route(card: AgentCard, agent: Agent) -> Route:
             skill["x-coaz-mappings"] = mappings[skill["id"]]
 
     async def get_card(_: Request) -> JSONResponse:
+        """Serve the agent card."""
         return JSONResponse(published)
 
     return Route(AGENT_CARD_WELL_KNOWN_PATH, endpoint=get_card, methods=["GET"])

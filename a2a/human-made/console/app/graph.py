@@ -32,6 +32,7 @@ Rows = list[dict[str, Any]]
 
 
 def _nodes(rows: Rows) -> list[dict[str, Any]]:
+    """Return the nodes of each row of a query's answer."""
     return [row.get("nodes") or {} for row in rows]
 
 
@@ -41,6 +42,7 @@ def _leaf_paths(paths: list[list[str]]) -> list[list[str]]:
 
 
 def _workflows(triggers: Rows, paths: Rows, services: dict[str, str]) -> list[dict[str, Any]]:
+    """Build each workflow from the rows: its name, who may trigger it and the paths through its services."""
     names: dict[str, str] = {}
     who: dict[str, list[str]] = {}
     for nodes in _nodes(triggers):
@@ -153,10 +155,12 @@ class GraphReader:
         return bool(self.base_url and self.credential and all(self.query_ids.values()))
 
     def _from_file(self, reason: str) -> dict[str, Any]:
+        """Return the graph shipped with the demo, with the reason the live one was not read."""
         shipped = json.loads(self.fallback_file.read_text(encoding="utf-8"))
         return {**shipped, "source": FILE, "reason": reason}
 
     async def _execute(self, query_id: str) -> Rows:
+        """Run one knowledge query as the application and return its rows."""
         response = await self.client.post(
             f"{self.base_url.rstrip('/')}/contx-iq/v1/execute",
             headers={"Content-Type": "application/json", "X-IK-ClientKey": self.credential},
@@ -168,6 +172,7 @@ class GraphReader:
         return data if isinstance(data, list) else []
 
     async def _from_graph(self) -> dict[str, Any]:
+        """Run every query at once and assemble the graph from their rows."""
         names = list(self.query_ids)
         answers = await asyncio.gather(*(self._execute(self.query_ids[name]) for name in names))
         return {**assemble(dict(zip(names, answers, strict=True)), self.services), "source": LIVE, "reason": ""}

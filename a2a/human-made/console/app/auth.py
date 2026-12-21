@@ -256,6 +256,7 @@ class Auth0Login:
         return f"{self.issuer}v2/logout?{urllib.parse.urlencode(params)}"
 
     def _expire_pending(self) -> None:
+        """Forget the logins that were started too long ago to be finished."""
         cutoff = time.time() - LOGIN_TTL_SECONDS
         for state in [s for s, (_, started) in self.pending.items() if started < cutoff]:
             self.pending.pop(state, None)
@@ -271,6 +272,7 @@ def router(login_of: Callable[[Request], Auth0Login]) -> APIRouter:
 
     @api.get("/auth/login", include_in_schema=False)
     async def login(request: Request, hint: str = "") -> RedirectResponse:
+        """Send the browser to the identity provider, and remember in a cookie which login it started."""
         provider = login_of(request)
         url, state = provider.start_login(login_hint=hint)
         response = RedirectResponse(url, status_code=302)
@@ -293,6 +295,7 @@ def router(login_of: Callable[[Request], Auth0Login]) -> APIRouter:
         error: str = "",
         error_description: str = "",
     ) -> Response:
+        """Finish the login the browser started: trade the code for tokens and install the session."""
         provider = login_of(request)
         if error:
             return RedirectResponse(f"/?login_error={urllib.parse.quote(error_description or error)}", status_code=302)
@@ -323,6 +326,7 @@ def router(login_of: Callable[[Request], Auth0Login]) -> APIRouter:
 
     @api.get("/auth/logout", include_in_schema=False)
     async def logout(request: Request) -> Response:
+        """Forget the session and send the browser to the identity provider's logout."""
         login = login_of(request)
         login.forget(request)
         response = RedirectResponse(login.logout_url(), status_code=302)
@@ -331,6 +335,7 @@ def router(login_of: Callable[[Request], Auth0Login]) -> APIRouter:
 
     @api.get("/api/me")
     async def me(request: Request) -> JSONResponse:
+        """Say who is logged in, or where to log in."""
         login = login_of(request)
         session = login.session_of(request)
         if session is None:

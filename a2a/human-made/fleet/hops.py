@@ -101,6 +101,7 @@ def refusal(service: str, kind: str, action: str, track: str) -> str:
 
 
 def _flatten(exc: BaseException) -> list[BaseException]:
+    """List an exception with its causes, and the members of a group."""
     if isinstance(exc, BaseExceptionGroup):
         return [inner for sub in exc.exceptions for inner in _flatten(sub)]
     chain = [exc]
@@ -123,6 +124,7 @@ def describe_error(exc: BaseException) -> dict[str, Any]:
 
 
 def _call(target: Target, protocol: str, what: str) -> dict[str, Any]:
+    """Start the trace entry of one call, as delivered until something says otherwise."""
     made = {"target": target.name, "protocol": protocol, "url": target.url, "what": what}
     return {**made, "ok": True, "status": 200, "error": ""}
 
@@ -140,6 +142,7 @@ async def call_mcp_tool(
     refused: list[int] = []
 
     async def note_refusal(response: httpx2.Response) -> None:
+        """Keep the HTTP status of an answer that is an error."""
         if response.status_code >= httpx2.codes.BAD_REQUEST:
             refused.append(response.status_code)
 
@@ -170,6 +173,7 @@ async def call_mcp_tool(
 
 
 def _same_origin(card_urls: list[str], url: str) -> bool:
+    """Say whether every URL of a card is on the origin the card was read from."""
     expected = urlsplit(url)
     return all((urlsplit(u).scheme, urlsplit(u).netloc) == (expected.scheme, expected.netloc) for u in card_urls)
 

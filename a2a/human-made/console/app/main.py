@@ -47,6 +47,7 @@ class State:
     def __init__(self, settings: Settings) -> None:
         """Build the clients from validated settings."""
         self.settings = settings
+        self.one_request = asyncio.Lock()
         self.http = httpx.AsyncClient(timeout=settings.request_timeout_seconds)
         self.audit = AuditHub(settings.audit_webhook_api_key.get_secret_value(), settings.audit_buffer_size)
         self.subjects = settings.gateway_subjects()
@@ -86,6 +87,7 @@ app.include_router(auth_router(lambda request: request.app.state.ctx.login))
 
 
 def _ctx(request: Request) -> State:
+    """Return the State built at startup."""
     return request.app.state.ctx
 
 
@@ -119,6 +121,7 @@ async def health(request: Request) -> dict[str, Any]:
     ctx = _ctx(request)
 
     async def answers(url: str) -> bool:
+        """Say whether a URL answers 200."""
         try:
             response = await ctx.http.get(url, timeout=3.0)
         except httpx.HTTPError:
@@ -164,7 +167,6 @@ async def ask(request: Request, body: AskRequest) -> dict[str, Any]:
     ctx = _ctx(request)
     session = require_session(ctx.login, request)
     bearer = bearer_for(session, body.auth_mode)
-    seq_before = ctx.audit.last_seq
     words = body.prompt.strip()
     if body.action == "auto" and not words:
         raise HTTPException(status_code=422, detail="ask something, or pick an action")
@@ -175,12 +177,19 @@ async def ask(request: Request, body: AskRequest) -> dict[str, Any]:
         "track": body.track,
         "file": f"{body.track}.mp3" if body.track else "",
     }
-    answer = await gateway.send(
-        ctx.http,
-        f"{str(ctx.settings.entry_gateway_url).rstrip('/')}/",
-        gateway.build_body(text=prompt, request=asked, message_id=uuid.uuid4().hex),
-        bearer=bearer,
-    )
+    # The audit records carry nothing that names the request they belong to, so requests go one at a time:
+    # everything published between the bookmark and the end of the wait belongs to this one.
+    async with ctx.one_request:
+        seq_before = ctx.audit.last_seq
+        answer = await gateway.send(
+            ctx.http,
+            f"{str(ctx.settings.entry_gateway_url).rstrip('/')}/",
+            gateway.build_body(text=prompt, request=asked, message_id=uuid.uuid4().hex),
+            bearer=bearer,
+        )
+        # The gateways, the Token Service and the Intent Agent deliver their records asynchronously.
+        await asyncio.sleep(ctx.settings.audit_wait_seconds)
+        records = ctx.audit.since(seq_before)
     steps = lane.build(
         http_status=answer.http_status,
         error=answer.error,
@@ -188,9 +197,6 @@ async def ask(request: Request, body: AskRequest) -> dict[str, Any]:
         intent_refused=bool(answer.intent_error),
         subjects=ctx.subjects,
     )
-    # The gateways, the Token Service and the Intent Agent deliver their records asynchronously.
-    await asyncio.sleep(ctx.settings.audit_wait_seconds)
-    records = ctx.audit.since(seq_before)
     told = asdict(answer)
     return {
         "request": asked,
@@ -252,6 +258,7 @@ async def audit_stream(request: Request) -> StreamingResponse:
     hub = _ctx(request).audit
 
     async def events():
+        """Yield every new audit record as a server-sent event, with a keepalive while there is none."""
         queue = hub.subscribe()
         try:
             yield "event: hello\ndata: {}\n\n"

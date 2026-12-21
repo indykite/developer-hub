@@ -60,6 +60,7 @@ def configure(library: Library, authorizer: authz.Authorizer) -> None:
 
 
 def _sign(track: dict[str, Any], audio: bytes) -> dict[str, Any]:
+    """Write and sign the provenance record of a recording with its creator's key."""
     key = State.keys.setdefault(track["creator"], Ed25519PrivateKey.generate())
     record = {
         "id": f"rec-{track['id'].removeprefix('trk-')}-{int(time.time())}",
@@ -76,6 +77,12 @@ def _sign(track: dict[str, Any], audio: bytes) -> dict[str, Any]:
     return record
 
 
+def _by_fingerprint(fingerprint: str) -> dict[str, Any] | None:
+    """Find the record of a recording: the valid one when there is one, otherwise any that names it."""
+    matching = [r for r in State.records.values() if r["fingerprint"] == fingerprint]
+    return next((r for r in matching if r["status"] == "valid"), matching[0] if matching else None)
+
+
 @server.tool()
 async def get_record(record: str) -> str:
     """Read a provenance record by the id a mark names."""
@@ -90,7 +97,7 @@ async def get_record(record: str) -> str:
 @server.tool()
 async def find_record(fingerprint: str) -> str:
     """Find the record of a recording by its fingerprint, for a file whose mark is gone."""
-    found = next((r for r in State.records.values() if r["fingerprint"] == fingerprint), None)
+    found = _by_fingerprint(fingerprint)
     if found is not None and not await State.authorizer.allowed(
         hops.person(),
         authz.VIEW_PUBLIC_RECORD,
@@ -109,14 +116,19 @@ async def sign_master(track: str) -> str:
     data = State.library.read(found["file"])
     if data is None:
         return hops.answer(NAME, KIND, {"signed": False, "reason": "the master is not in the media folder"})
-    audio, _ = marks.split(data)
-    existing = next((r for r in State.records.values() if r["fingerprint"] == marks.fingerprint(audio)), None)
+    audio, mark_id = marks.split(data)
+    existing = _by_fingerprint(marks.fingerprint(audio))
     if existing is not None and existing["status"] == "valid":
         return hops.answer(
             NAME,
             KIND,
             {"signed": False, "reason": "this recording is already signed", "record": existing},
         )
+    if mark_id:
+        # Signing here registers a record and leaves the file as it is, so a file that already names a record
+        # would keep answering with that one.
+        reason = "this file already carries a mark whose record is not valid: it needs a new master"
+        return hops.answer(NAME, KIND, {"signed": False, "reason": reason, "record": State.records.get(mark_id)})
     record = _sign(found, audio)
     State.records[record["id"]] = record
     return hops.answer(NAME, KIND, {"signed": True, "record": record})

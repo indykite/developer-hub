@@ -127,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _say(line: str, stream: TextIO = sys.stdout) -> None:
+    """Write one line to a stream."""
     stream.write(line + "\n")
 
 

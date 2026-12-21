@@ -33,6 +33,7 @@ class LocalAuthorizer:
         return cls(frozenset((e["source"]["external_id"], e["type"], e["target"]["external_id"]) for e in told))
 
     def _targets(self, source: str, kind: str) -> set[str]:
+        """Return what a node points to with one kind of relationship."""
         return {target for start, relation, target in self.edges if start == source and relation == kind}
 
     async def allowed(self, person: str, action: str, track: str) -> bool:

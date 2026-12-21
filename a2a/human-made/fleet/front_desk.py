@@ -25,6 +25,7 @@ Environment:
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -37,15 +38,17 @@ from indykite_delegated_token.client import ExtensionRegistry
 SERVICE = "front-desk"
 ACTIONS = ("check", "ingest", "list", "open", "sign")
 # What a text without a named action is taken to ask for, by the first of these words it contains.
-_WORDS = (
-    ("ingest", "ingest"),
-    ("evidence", "ingest"),
-    ("sign", "sign"),
-    ("check", "check"),
-    ("verif", "check"),
-    ("who made", "check"),
-    ("list", "list"),
-    ("catalogue", "list"),
+# What the words of a request ask for, read in this order. Whole words only: "listen" is not "list". A question
+# about a signature ("who signed", "is it signed") is a check; only the verb itself asks to sign.
+_WORDS = tuple(
+    (re.compile(pattern), action)
+    for pattern, action in (
+        (r"\b(ingest|evidence)\b", "ingest"),
+        (r"\bwho\s+(made|signed|created)\b|\b(signed|signer|signature)\b", "check"),
+        (r"\bsign\b", "sign"),
+        (r"\b(check|verify|verified|verification|genuine|authentic)\b", "check"),
+        (r"\b(list|catalogue|catalog)\b|\bwhich\s+tracks\b", "list"),
+    )
 )
 
 
@@ -74,13 +77,14 @@ def action_of(request: dict[str, Any], text: str) -> str:
     if request.get("action") in ACTIONS:
         return str(request["action"])
     lowered = text.lower()
-    for word, action in _WORDS:
-        if word in lowered:
+    for words, action in _WORDS:
+        if words.search(lowered):
             return action
     return "open"
 
 
 def _refused(call: dict[str, Any], what: str) -> str:
+    """Say why a call did not go through: a no, or a service that could not be reached."""
     if call.get("status") == hops.FORBIDDEN:
         return f"You are not allowed to {what}."
     return f"The {call['target']} could not be reached ({call.get('status') or 'no answer'})."
@@ -91,6 +95,7 @@ def front_desk(config: Config) -> agentkit.Agent:
     registry = ExtensionRegistry(allow_http=config.allow_http)
 
     async def handle(request: dict[str, Any], text: str) -> agentkit.Handled:
+        """Hand the request to the service that can answer it, and say what came back."""
         action = action_of(request, text)
         track, file = str(request.get("track") or ""), str(request.get("file") or "")
         if action in ("check", "ingest"):

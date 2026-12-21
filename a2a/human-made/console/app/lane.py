@@ -55,6 +55,7 @@ def token_card(received: object, subjects: dict[str, str]) -> dict[str, Any]:
 
 
 def _step(source: str, call: dict[str, Any], child: dict[str, Any] | None, subjects: dict[str, str]) -> dict[str, Any]:
+    """Describe one call of the trace as a step of the lane: who called whom, and how it ended."""
     target = str(call.get("target", ""))
     status = _int(call.get("status"))
     refused = REFUSED if status in (_UNAUTHORIZED, _FORBIDDEN) else FAILED
@@ -78,6 +79,7 @@ def _step(source: str, call: dict[str, Any], child: dict[str, Any] | None, subje
 
 
 def _walk(service: str, node: dict[str, Any], subjects: dict[str, str], steps: list[dict[str, Any]]) -> None:
+    """Add the steps of a service's calls to the lane, and those of the services it called, in order."""
     for call in node.get("calls") or []:
         if not isinstance(call, dict):
             continue
