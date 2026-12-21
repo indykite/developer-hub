@@ -26,10 +26,12 @@ from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.responses import JSONResponse, PlainTextResponse
 from starlette.routing import Route
+from tokens import TokenGuard
 
 if TYPE_CHECKING:
     from a2a.server.events import EventQueue
     from starlette.requests import Request
+    from tokens import TokenCheck
 
 # What a handler returns: the sentence for the person, the result, and the calls it made.
 Handled = tuple[str, dict[str, Any], list[dict[str, Any]]]
@@ -124,8 +126,8 @@ def card_route(card: AgentCard, agent: Agent) -> Route:
     return Route(AGENT_CARD_WELL_KNOWN_PATH, endpoint=get_card, methods=["GET"])
 
 
-def build_app(agent: Agent, public_url: str) -> Starlette:
-    """Build the agent as a Starlette app, with JSON-RPC at `/`."""
+def build_app(agent: Agent, public_url: str, check: TokenCheck) -> Starlette:
+    """Build the agent as a Starlette app, with JSON-RPC at `/`, behind the check of the delegated token."""
     card = AgentCard(
         name=agent.name,
         description=agent.description,
@@ -143,5 +145,10 @@ def build_app(agent: Agent, public_url: str) -> Starlette:
     )
     handler = DefaultRequestHandler(agent_executor=Executor(agent), task_store=InMemoryTaskStore(), agent_card=card)
     routes = [card_route(card, agent), *create_jsonrpc_routes(handler, "/"), Route("/healthz", healthz)]
-    # Outermost, and with strip_header: only get_delegated_token() reaches the token, never the SDK's logs.
-    return Starlette(routes=routes, middleware=[Middleware(DelegatedTokenASGIMiddleware, strip_header=True)])
+    # The check comes first: a token that fails it reaches nothing. Then strip_header: only
+    # get_delegated_token() reaches the token, never the SDK's logs.
+    middleware = [
+        Middleware(TokenGuard, check=check),
+        Middleware(DelegatedTokenASGIMiddleware, strip_header=True),
+    ]
+    return Starlette(routes=routes, middleware=middleware)

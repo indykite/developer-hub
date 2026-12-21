@@ -168,6 +168,11 @@ token is carried from gateway to gateway by the
 [`indykite-delegated-token`](https://pypi.org/project/indykite-delegated-token/)
 package.
 
+A service believes the person a delegated token names only after checking
+the token itself (`fleet/tokens.py`): its signature against the Token
+Service's keys, its issuer, its audience and its expiry. A call that reaches
+a service past its gateway with a token of its own making is answered 401.
+
 The audio never passes through an agent. The catalogue gives a short-lived
 ticket to listen, after asking the platform, and the console redeems it at
 the catalogue.

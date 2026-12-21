@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY marks.py authz.py hops.py library.py agentkit.py front_desk.py verifier.py \
-     catalogue_source.py catalogue_mcp.py registry_mcp.py ./
+     catalogue_source.py catalogue_mcp.py registry_mcp.py tokens.py ./
 
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --home-dir /app --shell /usr/sbin/nologin app \

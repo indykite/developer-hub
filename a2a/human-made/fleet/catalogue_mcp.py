@@ -35,9 +35,9 @@ from library import Library
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.responses import PlainTextResponse, Response
+from tokens import TokenCheck, TokenGuard
 
 if TYPE_CHECKING:
-    from starlette.applications import Starlette
     from starlette.requests import Request
 
 NAME = "catalogue"
@@ -183,11 +183,15 @@ async def healthz(_: Request) -> PlainTextResponse:
     return PlainTextResponse("ok")
 
 
-def app() -> Starlette:
-    """Build the ASGI app. The SDK's default accepts only loopback Host headers, which would refuse the gateway."""
-    return server.streamable_http_app(
+def app(check: TokenCheck) -> TokenGuard:
+    """Build the ASGI app, behind the check of the delegated token.
+
+    The SDK's default accepts only loopback Host headers, which would refuse the gateway.
+    """
+    served = server.streamable_http_app(
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
     )
+    return TokenGuard(served, check)
 
 
 if __name__ == "__main__":
@@ -199,7 +203,7 @@ if __name__ == "__main__":
         Catalogue.from_env(shipped),
     )
     uvicorn.run(
-        app(),
+        app(TokenCheck.from_env()),
         host=os.environ.get("HOST", "0.0.0.0"),  # nosec B104  # noqa: S104 - listens in a container
         port=int(os.environ.get("PORT", "8000")),
     )

@@ -34,6 +34,7 @@ import authz
 import hops
 import uvicorn
 from indykite_delegated_token.client import ExtensionRegistry
+from tokens import TokenCheck
 
 SERVICE = "front-desk"
 ACTIONS = ("check", "ingest", "list", "open", "sign")
@@ -199,7 +200,11 @@ def _sentence(action: str, result: dict[str, Any]) -> str:
 
 if __name__ == "__main__":
     uvicorn.run(
-        agentkit.build_app(front_desk(Config.from_env()), os.environ.get("PUBLIC_URL", "http://localhost:8000")),
+        agentkit.build_app(
+            front_desk(Config.from_env()),
+            os.environ.get("PUBLIC_URL", "http://localhost:8000"),
+            TokenCheck.from_env(),
+        ),
         host=os.environ.get("HOST", "0.0.0.0"),  # nosec B104  # noqa: S104 - listens in a container
         port=int(os.environ.get("PORT", "8000")),
     )
