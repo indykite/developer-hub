@@ -1,8 +1,11 @@
 # Copyright (c) 2026 IndyKite
 """Every role against the running fleet: what a check finds, and what each person is given."""
 
+import asyncio
 import uuid
 
+import authz
+import catalogue_mcp
 import front_desk
 import httpx
 import marks
@@ -53,7 +56,9 @@ def chain_of(trace, *path):
     """The gateways in the token a service down the path received, newest first."""
     node = trace
     for target in path:
-        node = next(call["hop"] for call in node["calls"] if call["target"] == target)
+        hops_to_target = [call["hop"] for call in node["calls"] if call["target"] == target]
+        assert hops_to_target, f"no call to {target} in the trace"
+        node = hops_to_target[0]
     return node["received"]["chain"]
 
 
@@ -236,3 +241,51 @@ def test_an_opened_track_says_where_each_part_of_its_metadata_came_from(fleet):
     assert (own["source"], own["private_source"]) == ("file", "file")
     _, _, other, _ = ask(fleet, "preston", action="open", track=VERIFIED)
     assert (other["private"], other["private_source"]) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("request_data", "text", "target"),
+    [
+        ({}, "Can I listen to the track trk-42377?", ("trk-42377", "trk-42377.mp3")),
+        ({}, "Who signed the track TRK-42377?", ("trk-42377", "trk-42377.mp3")),
+        ({}, "Check trk-54033.mp3 please", ("trk-54033", "trk-54033.mp3")),
+        ({"track": "trk-1"}, "open trk-2", ("trk-1", "trk-1.mp3")),
+        ({}, "Is this file a verified recording?", ("", "")),
+    ],
+)
+def test_the_track_and_the_file_are_read_from_the_text_when_the_request_names_none(request_data, text, target):
+    """A request in words alone still says which track and file it is about."""
+    assert front_desk.target_of(request_data, text) == target
+
+
+def test_a_question_in_words_alone_opens_the_track_it_names(fleet):
+    """A text-only message, as the card's examples are, reaches the catalogue with the track."""
+    _, _, result, _ = ask(fleet, "preston", action="Can I listen to the track trk-42377?")
+    assert (result["action"], result["track"]["id"]) == ("open", VERIFIED)
+
+
+def test_the_catalogue_refuses_an_empty_ticket_key():
+    """An empty key would let anyone write a ticket."""
+    with pytest.raises(ValueError, match="STREAM_TICKET_KEY"):
+        catalogue_mcp.configure(None, None, b"")
+
+
+def test_the_platform_is_asked_over_one_client_a_few_questions_at_a_time():
+    """Many decisions share one client, and no more are in flight than the bound."""
+    seen = {"now": 0, "most": 0, "calls": 0}
+
+    async def platform(_request):
+        seen["now"] += 1
+        seen["calls"] += 1
+        seen["most"] = max(seen["most"], seen["now"])
+        await asyncio.sleep(0.01)
+        seen["now"] -= 1
+        return httpx.Response(200, json={"decision": True})
+
+    async def many():
+        asking = authz.PlatformAuthorizer("https://x", "k", concurrency=3, transport=httpx.MockTransport(platform))
+        return await asyncio.gather(*(authz.decide(asking, "p", f"trk-{n}", ["A", "B", "C"]) for n in range(12)))
+
+    answers = asyncio.run(many())
+    assert all(all(can.values()) for can in answers)
+    assert (seen["calls"], seen["most"]) == (36, 3)

@@ -47,6 +47,7 @@ class State:
     def __init__(self, settings: Settings) -> None:
         """Build the clients from validated settings."""
         self.settings = settings
+        self.static = StaticFiles(directory=settings.static_dir)
         self.one_request = asyncio.Lock()
         self.http = httpx.AsyncClient(timeout=settings.request_timeout_seconds)
         self.audit = AuditHub(settings.audit_webhook_api_key.get_secret_value(), settings.audit_buffer_size)
@@ -277,12 +278,10 @@ async def audit_stream(request: Request) -> StreamingResponse:
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
 
 
-def mount_static(application: FastAPI, static_dir: str) -> None:
-    """Serve the UI files under /static (mounted last so API routes win)."""
-    application.mount("/static", StaticFiles(directory=static_dir), name="static")
-
-
-mount_static(app, str(Settings.model_fields["static_dir"].default))
+@app.api_route("/static/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+async def static(request: Request, path: str) -> Response:
+    """Serve the UI files from the configured directory, the one the page itself comes from."""
+    return await _ctx(request).static.get_response(path, request.scope)
 
 
 if __name__ == "__main__":

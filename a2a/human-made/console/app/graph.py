@@ -62,25 +62,28 @@ def _workflows(triggers: Rows, paths: Rows, services: dict[str, str]) -> list[di
     ]
 
 
-def assemble(rows: dict[str, Rows], services: dict[str, str]) -> dict[str, Any]:
-    """Build the graph the console draws from the rows of the seven queries.
+def _distributors(employment: Rows, licences: Rows) -> tuple[dict[str, str], dict[str, str], dict[str, list[str]]]:
+    """Read who works for which distributor, the distributors' names, and which of them each track is licensed to."""
+    employer: dict[str, str] = {}
+    names: dict[str, str] = {}
+    licensed: dict[str, list[str]] = {}
+    for nodes in _nodes(employment):
+        distributor = str(nodes.get("d.external_id") or "")
+        if distributor:
+            names[distributor] = str(nodes.get("d.property.name") or distributor)
+        if nodes.get("p.external_id"):
+            employer[str(nodes["p.external_id"])] = distributor
+    for nodes in _nodes(licences):
+        distributor, track = str(nodes.get("d.external_id") or ""), str(nodes.get("t.external_id") or "")
+        if distributor and track:
+            names[distributor] = str(nodes.get("d.property.name") or distributor)
+            licensed.setdefault(track, []).append(distributor)
+    return employer, names, licensed
 
-    `services` maps the external id of an Agent node to the service behind that gateway.
-    """
-    employer = {
-        str(n["p.external_id"]): str(n["d.external_id"]) for n in _nodes(rows["employment"]) if n.get("p.external_id")
-    }
-    distributors = {
-        str(n["d.external_id"]): str(n.get("d.property.name") or n["d.external_id"])
-        for n in _nodes(rows["employment"])
-        if n.get("d.external_id")
-    }
-    licences: dict[str, list[str]] = {}
-    for nodes in _nodes(rows["licences"]):
-        if nodes.get("d.external_id") and nodes.get("t.external_id"):
-            distributors[str(nodes["d.external_id"])] = str(nodes.get("d.property.name") or nodes["d.external_id"])
-            licences.setdefault(str(nodes["t.external_id"]), []).append(str(nodes["d.external_id"]))
-    records = [
+
+def _records(rows: Rows) -> list[dict[str, Any]]:
+    """Build the provenance records: which track, who signed, when, and the status."""
+    return [
         {
             "id": str(n["r.external_id"]),
             "track": str(n.get("t.external_id") or ""),
@@ -88,40 +91,60 @@ def assemble(rows: dict[str, Rows], services: dict[str, str]) -> dict[str, Any]:
             "signed_at": str(n.get("r.property.signed_at") or ""),
             "status": str(n.get("st.external_id") or ""),
         }
-        for n in _nodes(rows["records"])
+        for n in _nodes(rows)
         if n.get("r.external_id")
     ]
-    record_of = {record["track"]: record["id"] for record in records}
-    tracks = [
+
+
+def _tracks(rows: Rows, licensed: dict[str, list[str]], record_of: dict[str, str]) -> list[dict[str, Any]]:
+    """Build the tracks: what they are, who created them, who they are licensed to and their record."""
+    return [
         {
             "id": str(n["t.external_id"]),
             "title": str(n.get("t.property.title") or n["t.external_id"]),
             "artist": str(n.get("t.property.artist") or ""),
             "genre": str(n.get("t.property.genre") or ""),
             "creator": str(n.get("p.external_id") or ""),
-            "licensed_to": sorted(licences.get(str(n["t.external_id"]), [])),
+            "licensed_to": sorted(licensed.get(str(n["t.external_id"]), [])),
             "record": record_of.get(str(n["t.external_id"])),
         }
-        for n in _nodes(rows["creations"])
+        for n in _nodes(rows)
         if n.get("t.external_id")
     ]
-    creators = {track["creator"] for track in tracks}
-    people = []
-    for nodes in _nodes(rows["people"]):
-        sub = str(nodes.get("p.external_id") or "")
-        if not sub:
-            continue
-        kind = "creator" if sub in creators else ("distributor" if sub in employer else "listener")
-        people.append(
-            {
-                "sub": sub,
-                "name": str(nodes.get("p.property.name") or sub),
-                "email": str(nodes.get("p.property.email") or ""),
-                "role": str(nodes.get("p.property.title") or ""),
-                "kind": kind,
-                "distributor": employer.get(sub),
-            },
-        )
+
+
+def _kind(sub: str, creators: set[str], employer: dict[str, str]) -> str:
+    """Say what a person is in the demo: a creator, someone of a distributor, or a listener."""
+    if sub in creators:
+        return "creator"
+    return "distributor" if sub in employer else "listener"
+
+
+def _people(rows: Rows, creators: set[str], employer: dict[str, str]) -> list[dict[str, Any]]:
+    """Build the people, each with their kind and the distributor they work for."""
+    return [
+        {
+            "sub": str(n["p.external_id"]),
+            "name": str(n.get("p.property.name") or n["p.external_id"]),
+            "email": str(n.get("p.property.email") or ""),
+            "role": str(n.get("p.property.title") or ""),
+            "kind": _kind(str(n["p.external_id"]), creators, employer),
+            "distributor": employer.get(str(n["p.external_id"])),
+        }
+        for n in _nodes(rows)
+        if n.get("p.external_id")
+    ]
+
+
+def assemble(rows: dict[str, Rows], services: dict[str, str]) -> dict[str, Any]:
+    """Build the graph the console draws from the rows of the seven queries.
+
+    `services` maps the external id of an Agent node to the service behind that gateway.
+    """
+    employer, distributors, licensed = _distributors(rows["employment"], rows["licences"])
+    records = _records(rows["records"])
+    tracks = _tracks(rows["creations"], licensed, {record["track"]: record["id"] for record in records})
+    people = _people(rows["people"], {track["creator"] for track in tracks}, employer)
     order = {"creator": 0, "distributor": 1, "listener": 2}
     return {
         "people": sorted(people, key=lambda p: (order[p["kind"]], p["name"])),

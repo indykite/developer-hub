@@ -16,6 +16,7 @@ Environment:
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import hmac
@@ -68,6 +69,10 @@ def configure(
 
     Without a catalogue the metadata is read from the file of the library.
     """
+    if not ticket_key:
+        # The ticket is the only permission on /stream: a key anyone can guess would open every file.
+        msg = "STREAM_TICKET_KEY must not be empty"
+        raise ValueError(msg)
     State.library, State.authorizer, State.ticket_key = library, authorizer, ticket_key
     State.catalogue = catalogue or Catalogue(library=library)
 
@@ -103,10 +108,13 @@ async def list_tracks() -> str:
     """List the catalogue, with what the person may do with each track."""
     person = hops.person()
     tracks, source = await State.catalogue.tracks()
-    listed = []
-    for track in tracks.values():
-        can = await authz.decide(State.authorizer, person, track["id"], [authz.VIEW_METADATA, authz.LISTEN, authz.SIGN])
-        listed.append({**public(track), "file": track["file"], "can": can})
+    # Every track is asked about at once; the authorizer bounds how many questions are in flight.
+    asked = [authz.VIEW_METADATA, authz.LISTEN, authz.SIGN]
+    decisions = await asyncio.gather(*(authz.decide(State.authorizer, person, t["id"], asked) for t in tracks.values()))
+    listed = [
+        {**public(track), "file": track["file"], "can": can}
+        for track, can in zip(tracks.values(), decisions, strict=True)
+    ]
     return hops.answer(NAME, KIND, {"tracks": listed, "source": source})
 
 
@@ -183,12 +191,12 @@ def app() -> Starlette:
 
 
 if __name__ == "__main__":
-    data = Library.from_env()
+    shipped = Library.from_env()
     configure(
-        data,
+        shipped,
         authz.PlatformAuthorizer(os.environ["INDYKITE_BASE_URL"], os.environ["APP_AGENT_CREDENTIALS_TOKEN"]),
-        os.environ["STREAM_TICKET_KEY"].encode(),
-        Catalogue.from_env(data),
+        os.environ.get("STREAM_TICKET_KEY", "").strip().encode(),
+        Catalogue.from_env(shipped),
     )
     uvicorn.run(
         app(),

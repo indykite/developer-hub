@@ -83,6 +83,26 @@ def action_of(request: dict[str, Any], text: str) -> str:
     return "open"
 
 
+_TRACK = re.compile(r"\btrk-\d{1,8}\b")
+_FILE = re.compile(r"\b[\w-]+\.mp3\b")
+
+
+def target_of(request: dict[str, Any], text: str) -> tuple[str, str]:
+    """Read the track and the file a request is about: the ones it names, otherwise the ones in its text.
+
+    The file of a track is named after it, so a text that names only one of the two gives both.
+    """
+    lowered = text.lower()
+    named_track, named_file = _TRACK.search(lowered), _FILE.search(lowered)
+    track = str(request.get("track") or "") or (named_track.group() if named_track else "")
+    file = str(request.get("file") or "") or (named_file.group() if named_file else "")
+    if not file and track:
+        file = f"{track}.mp3"
+    if not track and _TRACK.fullmatch(file.removesuffix(".mp3")):
+        track = file.removesuffix(".mp3")
+    return track, file
+
+
 def _refused(call: dict[str, Any], what: str) -> str:
     """Say why a call did not go through: a no, or a service that could not be reached."""
     if call.get("status") == hops.FORBIDDEN:
@@ -97,7 +117,7 @@ def front_desk(config: Config) -> agentkit.Agent:
     async def handle(request: dict[str, Any], text: str) -> agentkit.Handled:
         """Hand the request to the service that can answer it, and say what came back."""
         action = action_of(request, text)
-        track, file = str(request.get("track") or ""), str(request.get("file") or "")
+        track, file = target_of(request, text)
         if action in ("check", "ingest"):
             asked = {"action": action, "file": file}
             call = await hops.ask_agent(config.verifier, f"{action} {file}", asked, allow_http=config.allow_http)

@@ -41,10 +41,10 @@ idp:
 
 # Which incoming subject/actor tokens the exchange accepts: Auth0 access
 # tokens of the tenant, verified offline against its JWKS. At the first hop
-# the subject is the person's token (the ibac-people API); at a later hop it
+# the subject is the person's token (the people's API); at a later hop it
 # is a delegated token this service signed itself, which needs no entry here.
-# Actors are the gateways' own client-credentials tokens (the ibac-agents
-# API).
+# Actors are the gateways' own client-credentials tokens (the agents' API).
+# `make keys` writes both audiences from .env.
 token_introspection:
   configurations:
     auth0-people:
@@ -53,7 +53,7 @@ token_introspection:
       matcher:
         type: jwt
         issuer: https://__AUTH0_DOMAIN__/
-        audience: ibac-people
+        audience: __AUTH0_PEOPLE_AUDIENCE__
       validation:
         offline:
           jwks_uri: https://__AUTH0_DOMAIN__/.well-known/jwks.json
@@ -63,7 +63,7 @@ token_introspection:
       matcher:
         type: jwt
         issuer: https://__AUTH0_DOMAIN__/
-        audience: ibac-agents
+        audience: __AUTH0_AGENTS_AUDIENCE__
       validation:
         offline:
           jwks_uri: https://__AUTH0_DOMAIN__/.well-known/jwks.json

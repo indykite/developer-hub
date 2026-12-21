@@ -3,7 +3,8 @@
 
 Writes
   - token-service.yaml from token-service.template.yaml, with a fresh private
-    signing JWK for the Token Service, the Auth0 tenant domain (AUTH0_DOMAIN
+    signing JWK for the Token Service, the Auth0 tenant domain and the two
+    audiences (AUTH0_DOMAIN, AUTH0_PEOPLE_AUDIENCE, AUTH0_AGENTS_AUDIENCE
     from the environment), a client secret and an audit webhook key,
   - audit-config.yaml of the gateways from audit-config.template.yaml, with
     the same audit webhook key,
@@ -31,6 +32,8 @@ _PLACEHOLDERS = (
     "__AUTH0_DOMAIN__",
     "__TOKEN_SERVICE_CLIENT_SECRET__",
     "__AUDIT_WEBHOOK_API_KEY__",
+    "__AUTH0_PEOPLE_AUDIENCE__",
+    "__AUTH0_AGENTS_AUDIENCE__",
 )
 
 
@@ -46,7 +49,16 @@ def _its_jwks(kid: str) -> tuple[str, str]:
     )
 
 
-def render(template: str, *, its_jwk: str, auth0_domain: str, client_secret: str, audit_key: str) -> str:
+def render(  # noqa: PLR0913 - one argument per placeholder
+    template: str,
+    *,
+    its_jwk: str,
+    auth0_domain: str,
+    client_secret: str,
+    audit_key: str,
+    people_audience: str,
+    agents_audience: str,
+) -> str:
     """Fill every placeholder; a template missing one is a packaging error, not a silent default."""
     missing = [p for p in _PLACEHOLDERS if p not in template]
     if missing:
@@ -57,6 +69,8 @@ def render(template: str, *, its_jwk: str, auth0_domain: str, client_secret: str
         .replace("__AUTH0_DOMAIN__", auth0_domain)
         .replace("__TOKEN_SERVICE_CLIENT_SECRET__", client_secret)
         .replace("__AUDIT_WEBHOOK_API_KEY__", audit_key)
+        .replace("__AUTH0_PEOPLE_AUDIENCE__", people_audience)
+        .replace("__AUTH0_AGENTS_AUDIENCE__", agents_audience)
     )
 
 
@@ -72,6 +86,16 @@ def main(argv: list[str] | None = None) -> int:
         "--auth0-domain",
         default=os.environ.get("AUTH0_DOMAIN", ""),
         help="Auth0 tenant domain written into the Token Service matchers (default: $AUTH0_DOMAIN)",
+    )
+    parser.add_argument(
+        "--people-audience",
+        default=os.environ.get("AUTH0_PEOPLE_AUDIENCE") or "ibac-people",
+        help="audience of the people's tokens the Token Service accepts (default: $AUTH0_PEOPLE_AUDIENCE)",
+    )
+    parser.add_argument(
+        "--agents-audience",
+        default=os.environ.get("AUTH0_AGENTS_AUDIENCE") or "ibac-agents",
+        help="audience of the gateways' own tokens the Token Service accepts (default: $AUTH0_AGENTS_AUDIENCE)",
     )
     args = parser.parse_args(argv)
     auth0_domain = args.auth0_domain.strip().removeprefix("https://").rstrip("/")
@@ -99,6 +123,8 @@ def main(argv: list[str] | None = None) -> int:
         auth0_domain=auth0_domain,
         client_secret=client_secret,
         audit_key=audit_key,
+        people_audience=args.people_audience.strip(),
+        agents_audience=args.agents_audience.strip(),
     )
     # Render both files before writing either: a bad audit template must not leave a half-done key set behind.
     audit_rendered = None

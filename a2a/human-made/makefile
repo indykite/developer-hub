@@ -22,8 +22,9 @@ media:
 images:
 	$(COMPOSE) build agent-front-desk auth0-bridge console
 
-# Runs in the console image, whose service has AUTH0_DOMAIN from .env, as the
-# invoking user so the generated files belong to you. Run it once: new keys
+# Runs in the console image, whose service has AUTH0_DOMAIN and the two
+# audiences from .env, as the invoking user so the generated files belong to
+# you. Run it once: new keys
 # would no longer match the public key provisioned on the platform.
 keys:
 	$(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" \
