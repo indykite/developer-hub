@@ -1,0 +1,341 @@
+{
+  "tracks": [
+    {
+      "id": "trk-42377",
+      "title": "Night Owl",
+      "artist": "Broke For Free",
+      "album": "Directionless EP",
+      "genre": "Electronic",
+      "duration": "03:14",
+      "released": "1/18/2011",
+      "licence": "Creative Commons Attribution",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+      "source_url": "http://freemusicarchive.org/music/Broke_For_Free/Directionless_EP/Broke_For_Free_-_Directionless_EP_-_01_Night_Owl",
+      "listens": 543252,
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "creator_name": "Millicent Contextsworth",
+      "file": "trk-42377.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00001",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 100
+        },
+        "rights_contact": "millicent@contextsworth.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Harbour Music Distribution"
+        ]
+      }
+    },
+    {
+      "id": "trk-95722",
+      "title": "Adventure, Darling",
+      "artist": "Gillicuddy",
+      "album": "...Plays Guitar Again",
+      "genre": "Instrumental",
+      "duration": "02:02",
+      "released": "12/07/2013",
+      "licence": "Attribution-Noncommercial 3.0 Germany",
+      "licence_url": "http://creativecommons.org/licenses/by-nc/3.0/de/",
+      "source_url": "http://freemusicarchive.org/music/gillicuddy/Plays_Guitar_Again/01-adventure-darling",
+      "listens": 177368,
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "creator_name": "Millicent Contextsworth",
+      "file": "trk-95722.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00002",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 80,
+          "producer": 20
+        },
+        "rights_contact": "millicent@contextsworth.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Harbour Music Distribution",
+          "Lumen Digital"
+        ]
+      }
+    },
+    {
+      "id": "trk-23014",
+      "title": "These Days",
+      "artist": "Robin Grey",
+      "album": "Only The Missle",
+      "genre": "Folk",
+      "duration": "03:54",
+      "released": "1/04/2010",
+      "licence": "Attribution-NonCommercial-NoDerivatives (aka Music Sharing) 3.0 International",
+      "licence_url": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
+      "source_url": "http://freemusicarchive.org/music/Robin_Grey/Only_The_Missle/These_Days",
+      "listens": 42250,
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "creator_name": "Millicent Contextsworth",
+      "file": "trk-23014.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00003",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 100
+        },
+        "rights_contact": "millicent@contextsworth.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Lumen Digital"
+        ]
+      }
+    },
+    {
+      "id": "trk-62751",
+      "title": "Birthday Cake",
+      "artist": "Jahzzar",
+      "album": "Wake Up",
+      "genre": "Pop",
+      "duration": "05:11",
+      "released": "3/26/2012",
+      "licence": "Attribution-ShareAlike 3.0 International",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "source_url": "http://freemusicarchive.org/music/Jahzzar/Wake_Up_Excerpt/Birthday_Cake",
+      "listens": 58062,
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "creator_name": "Millicent Contextsworth",
+      "file": "trk-62751.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00004",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 80,
+          "producer": 20
+        },
+        "rights_contact": "millicent@contextsworth.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": []
+      }
+    },
+    {
+      "id": "trk-126666",
+      "title": "Graceland Cemetery",
+      "artist": "Sleep Out",
+      "album": "Not Even Dust",
+      "genre": "Rock",
+      "duration": "03:28",
+      "released": "10/22/2015",
+      "licence": "Attribution-NonCommercial 3.0 International",
+      "licence_url": "http://creativecommons.org/licenses/by-nc/3.0/",
+      "source_url": "http://freemusicarchive.org/music/Sleep_Out/Not_Even_Dust/Graceland_Cemetery",
+      "listens": 50421,
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "creator_name": "Millicent Contextsworth",
+      "file": "trk-126666.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00005",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 100
+        },
+        "rights_contact": "millicent@contextsworth.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Harbour Music Distribution"
+        ]
+      }
+    },
+    {
+      "id": "trk-54033",
+      "title": "Snow Wave",
+      "artist": "alright lover",
+      "album": "Dissembler",
+      "genre": "Experimental Pop",
+      "duration": "03:29",
+      "released": "9/21/2011",
+      "licence": "Attribution-Noncommercial-Share Alike 2.0 UK: England",
+      "licence_url": "http://creativecommons.org/licenses/by-nc-sa/2.0/uk/",
+      "source_url": "http://freemusicarchive.org/music/alright_lover/Dissembler/04_Snow_Wave",
+      "listens": 79940,
+      "creator": "auth0|69c410bfb501d3a02bd01ea2",
+      "creator_name": "Millicent Contextsworth",
+      "file": "trk-54033.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00006",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 80,
+          "producer": 20
+        },
+        "rights_contact": "millicent@contextsworth.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": []
+      }
+    },
+    {
+      "id": "trk-24425",
+      "title": "Fater Lee",
+      "artist": "Black Ant",
+      "album": "Free Beats Sel. 3",
+      "genre": "Hip-Hop",
+      "duration": "02:23",
+      "released": "1/25/2010",
+      "licence": "Creative Commons Attribution",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+      "source_url": "http://freemusicarchive.org/music/Black_Ant/Free_Beats_Sel_3/Fater_Lee",
+      "listens": 433992,
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "creator_name": "Cookie Malhotra",
+      "file": "trk-24425.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00007",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 100
+        },
+        "rights_contact": "cookie@malhotra.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Harbour Music Distribution"
+        ]
+      }
+    },
+    {
+      "id": "trk-54159",
+      "title": "11 strANGE Ls",
+      "artist": "Mark Neil",
+      "album": "Blue",
+      "genre": "Soundtrack",
+      "duration": "02:37",
+      "released": "9/24/2011",
+      "licence": "Attribution-Noncommercial-Share Alike 3.0 United States",
+      "licence_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/us/",
+      "source_url": "http://freemusicarchive.org/music/Mark_Neil/Blue/11_strANGE_Ls",
+      "listens": 294602,
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "creator_name": "Cookie Malhotra",
+      "file": "trk-54159.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00008",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 80,
+          "producer": 20
+        },
+        "rights_contact": "cookie@malhotra.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Harbour Music Distribution"
+        ]
+      }
+    },
+    {
+      "id": "trk-51006",
+      "title": "Quasi Motion",
+      "artist": "Kevin MacLeod",
+      "album": "Global Sampler",
+      "genre": "International",
+      "duration": "02:31",
+      "released": "7/15/2011",
+      "licence": "Creative Commons Attribution",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+      "source_url": "http://freemusicarchive.org/music/Kevin_MacLeod/Global_Sampler/Quasi_Motion",
+      "listens": 45856,
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "creator_name": "Cookie Malhotra",
+      "file": "trk-51006.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00009",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 100
+        },
+        "rights_contact": "cookie@malhotra.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": []
+      }
+    },
+    {
+      "id": "trk-54470",
+      "title": "Epic Dub",
+      "artist": "DuBoLoGy",
+      "album": "Dub Lab",
+      "genre": "Reggae - Dub",
+      "duration": "03:05",
+      "released": "10/04/2011",
+      "licence": "Creative Commons Attribution",
+      "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+      "source_url": "http://freemusicarchive.org/music/DuBoLoGy/Dub_Lab/7_-_DuBoLoGy_-_Epic_Dub",
+      "listens": 8071,
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "creator_name": "Cookie Malhotra",
+      "file": "trk-54470.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00010",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 80,
+          "producer": 20
+        },
+        "rights_contact": "cookie@malhotra.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Lumen Digital"
+        ]
+      }
+    },
+    {
+      "id": "trk-20296",
+      "title": "Part 3",
+      "artist": "Sikhara",
+      "album": "Sikhara Live on KBOO's Sounds Unsound",
+      "genre": "Avant-Garde",
+      "duration": "04:27",
+      "released": "10/30/2009",
+      "licence": "Attribution-Noncommercial-Share Alike 3.0 United States",
+      "licence_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/us/",
+      "source_url": "http://freemusicarchive.org/music/Sikhara/Sikhara_Live_on_KBOOs_Sounds_Unsound/Part_3_1125",
+      "listens": 68678,
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "creator_name": "Cookie Malhotra",
+      "file": "trk-20296.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00011",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 100
+        },
+        "rights_contact": "cookie@malhotra.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Lumen Digital"
+        ]
+      }
+    },
+    {
+      "id": "trk-23063",
+      "title": "poor economic policies",
+      "artist": "adcBicycle",
+      "album": "EP",
+      "genre": "Experimental",
+      "duration": "03:19",
+      "released": "1/06/2010",
+      "licence": "Attribution-NonCommercial-NoDerivatives (aka Music Sharing) 3.0 International",
+      "licence_url": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
+      "source_url": "http://freemusicarchive.org/music/adcBicycle/EP_1562/kpu094-02-acdbicycle-poor-economic-policies",
+      "listens": 23902,
+      "creator": "auth0|69c3ec26b8338328f1511c88",
+      "creator_name": "Cookie Malhotra",
+      "file": "trk-23063.mp3",
+      "private": {
+        "isrc_demo": "ZZ-HMD-26-00012",
+        "master_format": "MP3 clip, 30 seconds (the dataset's excerpt)",
+        "royalty_split": {
+          "creator": 80,
+          "producer": 20
+        },
+        "rights_contact": "cookie@malhotra.com",
+        "session_notes": "Bounced from the final mix; no generated stems.",
+        "licensed_to": [
+          "Harbour Music Distribution"
+        ]
+      }
+    }
+  ]
+}

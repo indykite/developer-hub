@@ -1,0 +1,180 @@
+# Copyright (c) 2026 IndyKite
+"""The Front Desk agent, behind an Agent Gateway: the entry point of every request.
+
+It takes what a person asks and hands it to the service that can answer: the Verifier agent for a check, the
+catalogue for a track and the list of tracks, the registry to sign a master. It decides nothing about rights:
+each service asks the platform for the person the delegated token names.
+
+A request is the data part `{"action": ..., "file": ..., "track": ...}` of the message:
+
+    check     check a file                          -> Verifier agent
+    ingest    check a file and get the evidence     -> Verifier agent
+    list      list the catalogue                    -> catalogue
+    open      open one track                        -> catalogue
+    sign      sign the master of a track            -> registry
+
+Environment:
+    PUBLIC_URL              base URL of this agent in its card
+    VERIFIER_AGENT_URL      base URL of the Verifier agent, through its gateway
+    CATALOGUE_MCP_URL       MCP endpoint of the catalogue, through its gateway
+    REGISTRY_MCP_URL        MCP endpoint of the registry, through its gateway
+    ALLOW_HTTP              set to 1 to send the token over plain HTTP inside a private network
+    HOST, PORT              where this agent listens (default 0.0.0.0:8000)
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from typing import Any
+
+import agentkit
+import authz
+import hops
+import uvicorn
+from indykite_delegated_token.client import ExtensionRegistry
+
+SERVICE = "front-desk"
+ACTIONS = ("check", "ingest", "list", "open", "sign")
+# What a text without a named action is taken to ask for, by the first of these words it contains.
+_WORDS = (
+    ("ingest", "ingest"),
+    ("evidence", "ingest"),
+    ("sign", "sign"),
+    ("check", "check"),
+    ("verif", "check"),
+    ("who made", "check"),
+    ("list", "list"),
+    ("catalogue", "list"),
+)
+
+
+@dataclass(frozen=True)
+class Config:
+    """The services the front desk hands work to. Targets come only from the operator."""
+
+    verifier: hops.Target
+    catalogue: hops.Target
+    registry: hops.Target
+    allow_http: bool
+
+    @classmethod
+    def from_env(cls) -> Config:
+        """Read the configuration from the environment."""
+        return cls(
+            verifier=hops.Target("verifier", os.environ["VERIFIER_AGENT_URL"]),
+            catalogue=hops.Target("catalogue", os.environ["CATALOGUE_MCP_URL"]),
+            registry=hops.Target("registry", os.environ["REGISTRY_MCP_URL"]),
+            allow_http=os.environ.get("ALLOW_HTTP") == "1",
+        )
+
+
+def action_of(request: dict[str, Any], text: str) -> str:
+    """Read the action of a request: the one it names, otherwise what its text asks for."""
+    if request.get("action") in ACTIONS:
+        return str(request["action"])
+    lowered = text.lower()
+    for word, action in _WORDS:
+        if word in lowered:
+            return action
+    return "open"
+
+
+def _refused(call: dict[str, Any], what: str) -> str:
+    if call.get("status") == hops.FORBIDDEN:
+        return f"You are not allowed to {what}."
+    return f"The {call['target']} could not be reached ({call.get('status') or 'no answer'})."
+
+
+def front_desk(config: Config) -> agentkit.Agent:
+    """Build the Front Desk agent for a configuration."""
+    registry = ExtensionRegistry(allow_http=config.allow_http)
+
+    async def handle(request: dict[str, Any], text: str) -> agentkit.Handled:
+        action = action_of(request, text)
+        track, file = str(request.get("track") or ""), str(request.get("file") or "")
+        if action in ("check", "ingest"):
+            asked = {"action": action, "file": file}
+            call = await hops.ask_agent(config.verifier, f"{action} {file}", asked, allow_http=config.allow_http)
+            what = "have this file verified at ingest" if action == "ingest" else "check this file"
+        elif action == "list":
+            call = await hops.call_mcp_tool(config.catalogue, "list_tracks", {}, registry=registry)
+            what = "list the catalogue"
+        elif action == "sign":
+            call = await hops.call_mcp_tool(config.registry, "sign_master", {"track": track}, registry=registry)
+            what = "sign this master"
+        else:
+            call = await hops.call_mcp_tool(config.catalogue, "get_track", {"track": track}, registry=registry)
+            what = "open this track"
+        result = {"action": action, "ok": call["ok"], **(call.get("result") or {})}
+        if not call["ok"]:
+            return _refused(call, what), result, [call]
+        return _sentence(action, result), result, [call]
+
+    return agentkit.Agent(
+        service=SERVICE,
+        name="Front Desk",
+        description="The entry point: hands a question about a music file to the service that can answer it.",
+        skills=(
+            agentkit.Skill(
+                "check-file",
+                "Check a file",
+                "Say whether a music file carries a valid proof of origin.",
+                actions=(authz.VERIFY, authz.VIEW_PUBLIC_RECORD),
+                examples=("Is this file a verified recording?", "Who signed the track trk-42377?"),
+            ),
+            agentkit.Skill(
+                "open-track",
+                "Open a track",
+                "Show a track's metadata and play it, as far as allowed.",
+                actions=(authz.VIEW_PUBLIC_RECORD, authz.VIEW_METADATA, authz.LISTEN),
+                examples=("Show me the metadata of the track trk-42377.", "Can I listen to the track trk-42377?"),
+            ),
+            agentkit.Skill(
+                "verify-at-ingest",
+                "Verify at ingest",
+                "Check a file and hand over the evidence pack.",
+                actions=(authz.VERIFY, authz.GET_EVIDENCE),
+                examples=("Can I get the evidence for the track trk-42377?",),
+            ),
+            agentkit.Skill(
+                "sign-master",
+                "Sign a master",
+                "Sign the master of a track as its creator.",
+                actions=(authz.SIGN, authz.GRANT),
+                examples=("Can I sign the track trk-54033?",),
+            ),
+        ),
+        handle=handle,
+    )
+
+
+def _sentence(action: str, result: dict[str, Any]) -> str:
+    """Say in one sentence what came back."""
+    if action in ("check", "ingest"):
+        if not result.get("known"):
+            return "There is no such file to check."
+        record = result.get("record")
+        said = f"{result.get('headline', 'Checked')}."
+        if record:
+            said += f" Signed by {record['signer_name']} on {record['signed_at'][:10]}."
+        if action == "ingest":
+            said += " Evidence pack attached." if result.get("evidence") else " The evidence pack was not released."
+        return said
+    if action == "list":
+        return f"{len(result.get('tracks', []))} tracks in the catalogue."
+    if action == "sign":
+        return (
+            "The master is signed and registered." if result.get("signed") else f"Not signed: {result.get('reason')}."
+        )
+    track = result.get("track") or {}
+    shown = "with its full metadata" if result.get("private") else "with its public metadata only"
+    return f"{track.get('title', 'The track')} by {track.get('artist', 'unknown')}, {shown}."
+
+
+if __name__ == "__main__":
+    uvicorn.run(
+        agentkit.build_app(front_desk(Config.from_env()), os.environ.get("PUBLIC_URL", "http://localhost:8000")),
+        host=os.environ.get("HOST", "0.0.0.0"),  # nosec B104  # noqa: S104 - listens in a container
+        port=int(os.environ.get("PORT", "8000")),
+    )
