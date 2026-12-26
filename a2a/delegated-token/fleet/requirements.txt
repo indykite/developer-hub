@@ -1,8 +1,8 @@
 a2a-sdk[http-server]==1.4.1
 httpx==0.29.0
-httpx2==2.18.1
+httpx2==2.18.2
 # The package under demonstration: https://pypi.org/project/indykite-delegated-token/
 indykite-delegated-token[mcp,a2a]==0.1.0
-mcp==2.3.0
+mcp==2.4.1
 PyJWT==2.15.1
-uvicorn==0.57.0
+uvicorn==0.58.0
